@@ -142,6 +142,56 @@
         }
     }
 
+    function updateThemeToggleIcon(theme) {
+        const $btn = $('#theme-toggle');
+        if (!$btn.length) return;
+        const isDark = theme === 'dark';
+        $btn.find('i').attr('class', isDark ? 'fas fa-sun' : 'fas fa-moon');
+        const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+        $btn.attr('title', label).attr('aria-label', label);
+    }
+
+    function applyTheme(theme, persist) {
+        document.documentElement.setAttribute('data-theme', theme);
+        updateThemeToggleIcon(theme);
+        if (persist) {
+            try {
+                window.localStorage.setItem('icarus-theme', theme);
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+    }
+
+    (function initThemeToggle() {
+        const initial = document.documentElement.getAttribute('data-theme') || 'light';
+        updateThemeToggleIcon(initial);
+
+        $('#theme-toggle').off('click.icarusTheme').on('click.icarusTheme', function(e) {
+            e.preventDefault();
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            applyTheme(current === 'dark' ? 'light' : 'dark', true);
+        });
+
+        if (window.matchMedia) {
+            const media = window.matchMedia('(prefers-color-scheme: dark)');
+            const onChange = function(event) {
+                try {
+                    const saved = window.localStorage.getItem('icarus-theme');
+                    if (saved === 'dark' || saved === 'light') return;
+                } catch (e) {
+                    // ignore
+                }
+                applyTheme(event.matches ? 'dark' : 'light', false);
+            };
+            if (typeof media.addEventListener === 'function') {
+                media.addEventListener('change', onChange);
+            } else if (typeof media.addListener === 'function') {
+                media.addListener(onChange);
+            }
+        }
+    }());
+
     adjustNavbar();
     $(window).off('resize.icarusNavbar').on('resize.icarusNavbar', adjustNavbar);
 

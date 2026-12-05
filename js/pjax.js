@@ -31,28 +31,65 @@
         }
     }
 
+    function syncTocButton() {
+        const $navEnd = $('.navbar-main .navbar-end');
+        if (!$navEnd.length) return;
+        const hasToc = document.querySelector('#pjax-container #toc') !== null;
+        const $btn = $navEnd.find('.catalogue');
+        if (hasToc && !$btn.length) {
+            $navEnd.prepend('<a class="navbar-item catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a>');
+        } else if (!hasToc && $btn.length) {
+            $btn.remove();
+        }
+    }
+
     function runContainerScripts() {
-        document.querySelectorAll('#pjax-container script').forEach(item => {
+        const scripts = Array.from(document.querySelectorAll('#pjax-container script'));
+        return scripts.reduce((chain, item) => chain.then(() => new Promise(resolve => {
+            const src = item.getAttribute('src');
+            if (src && /gitalk(\.min)?\.js(\?|$)/.test(src) && typeof window.Gitalk !== 'undefined') {
+                item.parentNode.removeChild(item);
+                resolve();
+                return;
+            }
+            const content = item.text || item.textContent || item.innerHTML || '';
+            if (!src && content.indexOf('new Gitalk') !== -1) {
+                const container = document.getElementById('comment-container');
+                if (container && container.children.length > 0) {
+                    item.parentNode.removeChild(item);
+                    resolve();
+                    return;
+                }
+            }
             const script = document.createElement('script');
             Array.from(item.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
-            const content = item.text || item.textContent || item.innerHTML || '';
-            if (content) {
-                script.appendChild(document.createTextNode(content));
+            if (src) {
+                script.async = false;
+                script.onload = resolve;
+                script.onerror = resolve;
+                item.parentNode.replaceChild(script, item);
+            } else {
+                if (content) {
+                    script.appendChild(document.createTextNode(content));
+                }
+                item.parentNode.replaceChild(script, item);
+                resolve();
             }
-            item.parentNode.replaceChild(script, item);
-        });
+        })), Promise.resolve());
     }
 
     function refreshPage() {
+        document.documentElement.classList.add('icarus-animated');
         syncBodyClass();
         updateNavbarActive();
-        runContainerScripts();
+        syncTocButton();
         if (typeof window.icarusInitPage === 'function') {
             window.icarusInitPage();
         }
         if (typeof window.icarusInitBackToTop === 'function') {
             window.icarusInitBackToTop();
         }
+        runContainerScripts();
         window.scrollTo(0, 0);
     }
 

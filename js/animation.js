@@ -3,7 +3,7 @@
         return Array.prototype.slice.call(document.querySelectorAll.apply(document, arguments));
     }
 
-    $('body > .navbar, body > .section, body > .footer').forEach(element => {
+    $('body > .navbar, body > .section, body > .footer, #pjax-container > .section, #pjax-container > .footer').forEach(element => {
         element.style.transition = '0s';
         element.style.opacity = '0';
     });
@@ -21,7 +21,8 @@
         });
     });
     setTimeout(() => {
-        $('body > .navbar, body > .section, body > .footer').forEach(element => {
+        document.documentElement.classList.add('icarus-animated');
+        $('body > .navbar, body > .section, body > .footer, #pjax-container > .section, #pjax-container > .footer').forEach(element => {
             element.style.opacity = '1';
             element.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
         });
