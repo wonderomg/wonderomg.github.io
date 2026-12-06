@@ -23,7 +23,34 @@
         });
 
         if (typeof $.fn.lightGallery === 'function') {
-            $('.article').lightGallery({ selector: '.gallery-item' });
+            const $articles = $('.article');
+            $articles.lightGallery({
+                selector: '.gallery-item',
+                zoom: true,
+                scale: 0.5,
+                actualSize: true,
+                fullScreen: true,
+                autoplayControls: false,
+                thumbnail: false,
+                share: false
+            });
+            $articles.off('onAfterOpen.lg.icarusBar').on('onAfterOpen.lg.icarusBar', function() {
+                setTimeout(() => {
+                    const $lg = $('.lg-outer .lg').last();
+                    if (!$lg.length || $lg.find('.lg-bottom-bar').length) return;
+                    const $toolbar = $lg.find('.lg-toolbar');
+                    const $bar = $('<div class="lg-bottom-bar"></div>');
+                    ['#lg-zoom-out', '#lg-actual-size', '#lg-zoom-in', '.lg-fullscreen', '#lg-download'].forEach(sel => {
+                        const $el = $toolbar.find(sel);
+                        if ($el.length) {
+                            $bar.append($el);
+                        }
+                    });
+                    if ($bar.children().length) {
+                        $lg.append($bar);
+                    }
+                }, 0);
+            });
         }
         if (typeof $.fn.justifiedGallery === 'function') {
             if ($('.justified-gallery > p > .gallery-item').length) {
