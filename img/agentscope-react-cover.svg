@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,0.10)"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  <rect width="1400" height="600" fill="url(#grid)"/>
+
+  <!-- Right-side ReAct cycle emblem -->
+  <circle cx="1115" cy="300" r="185" fill="none" stroke="url(#ring)" stroke-width="2.5" stroke-dasharray="10 8" opacity="0.45"/>
+  <circle cx="1115" cy="300" r="126" fill="rgba(56,189,248,0.08)" stroke="rgba(52,211,153,0.45)" stroke-width="2"/>
+
+  <rect x="1040" y="132" width="150" height="50" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="1115" y="164" text-anchor="middle" fill="#e0f2fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="19" font-weight="700">Reason 推理</text>
+
+  <rect x="1175" y="318" width="136" height="50" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+  <text x="1243" y="350" text-anchor="middle" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="19" font-weight="700">Act 行动</text>
+
+  <rect x="915" y="318" width="146" height="50" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+  <text x="988" y="350" text-anchor="middle" fill="#fef3c7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="19" font-weight="700">Observe 观察</text>
+
+  <text x="1115" y="294" text-anchor="middle" fill="#f8fafc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="22" font-weight="700">ReAct</text>
+  <text x="1115" y="322" text-anchor="middle" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="14">Loop Engine</text>
+
+  <!-- Left Title Block -->
+  <rect x="96" y="120" width="230" height="38" rx="19" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.5)" stroke-width="1.5"/>
+  <text x="211" y="145" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">AGENTSCOPE 0 → 1</text>
+
+  <text x="96" y="242" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="58" font-weight="800">AgentScope ReAct</text>
+  <text x="96" y="318" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="40" font-weight="700">核心概念全景与底层循环拆解</text>
+
+  <text x="96" y="392" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22">Msg 积木 · Formatter 方言 · Toolkit · Memory · Hook 切面</text>
+  <rect x="96" y="440" width="124" height="36" rx="8" fill="#0284c7"/>
+  <text x="158" y="464" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="17" font-weight="700">第 01 篇</text>
+  <text x="238" y="464" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="17">Python 1.0 &amp; Java 2.0 Architecture</text>
+</svg>

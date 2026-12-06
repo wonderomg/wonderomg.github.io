@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="arc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="#0b2228"/>
+  <!-- Speedometer Gauge Silhouette -->
+  <path d="M 162 212 A 94 94 0 1 1 318 212" fill="none" stroke="url(#arc)" stroke-width="16" stroke-linecap="round"/>
+  <line x1="240" y1="168" x2="304" y2="118" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="240" cy="168" r="9" fill="#34d399" stroke="#fff" stroke-width="2"/>
+  <text x="240" y="218" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="22" font-weight="800">Paging</text>
+  <text x="240" y="246" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">游标深分页优化</text>
+</svg>

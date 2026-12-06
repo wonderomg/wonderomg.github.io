@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172554"/><stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#g)"/>
+  <!-- DB Cylinder + Tilted C++ Badge -->
+  <g transform="translate(222, 82)">
+    <path d="M 0 20 L 0 140 A 56 18 0 0 0 112 140 L 112 20 Z" fill="#065f46" stroke="#34d399" stroke-width="2.2"/>
+    <ellipse cx="56" cy="20" rx="56" ry="18" fill="#10b981" stroke="#6ee7b7" stroke-width="1.8"/>
+    <path d="M 0 65 A 56 18 0 0 0 112 65" fill="none" stroke="#34d399" stroke-width="1.6"/>
+    <text x="56" y="108" text-anchor="middle" fill="#ecfdf5" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="800">BSON</text>
+  </g>
+  <g transform="translate(142, 124) rotate(-7)">
+    <rect x="0" y="0" width="112" height="68" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="56" y="44" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="28" font-weight="900">C++</text>
+  </g>
+  <text x="240" y="262" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">C++ 操作 MongoDB</text>
+</svg>

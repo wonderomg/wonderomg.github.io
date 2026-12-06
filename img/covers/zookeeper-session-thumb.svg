@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091526"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#g)"/>
+  <!-- Giant Frameless Hexagon Silhouette -->
+  <polygon points="240,54 332,107 332,213 240,266 148,213 148,107" fill="rgba(15,23,42,0.78)" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="240,70 318,115 318,205 240,250 162,205 162,115" fill="none" stroke="rgba(45,212,191,0.4)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polyline points="172,132 212,132 224,106 240,154 254,120 266,132 308,132" fill="none" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+  <text x="240" y="185" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="25" font-weight="800">Session</text>
+  <text x="240" y="212" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">ZK 连接排障</text>
+</svg>

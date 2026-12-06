@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <rect width="480" height="320" fill="#431407"/>
+  <!-- Contrast Floating Circle + Slot Strip (No Outer Card!) -->
+  <circle cx="182" cy="126" r="42" fill="#0f172a" stroke="#fb923c" stroke-width="2.5"/>
+  <text x="182" y="132" text-anchor="middle" fill="#fed7aa" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">=null</text>
+  <text x="244" y="134" text-anchor="middle" fill="#f87171" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="22" font-weight="900">vs</text>
+  <rect x="268" y="92" width="84" height="68" rx="12" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+  <text x="310" y="132" text-anchor="middle" fill="#fef08a" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="800">clear()</text>
+  <text x="240" y="222" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15" font-weight="800">JVM 引用与集合清理</text>
+</svg>

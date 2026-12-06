@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/><stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#g)"/>
+  <!-- Rotated Diamond Silhouette -->
+  <polygon points="240,46 354,160 240,274 126,160" fill="rgba(15,23,42,0.82)" stroke="#fb923c" stroke-width="3"/>
+  <text x="240" y="142" text-anchor="middle" fill="#fdba74" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12" font-weight="700">MYSQL</text>
+  <text x="240" y="176" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="26" font-weight="900">64MB</text>
+  <text x="240" y="202" text-anchor="middle" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">Packet 调优</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <rect width="480" height="320" fill="#092629"/>
+  <!-- Overlapping Venn Circles Silhouette -->
+  <circle cx="204" cy="146" r="72" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>
+  <circle cx="276" cy="146" r="72" fill="rgba(52,211,153,0.28)" stroke="#34d399" stroke-width="2.5"/>
+  <text x="240" y="153" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="22" font-weight="900">A ∩ B</text>
+  <text x="240" y="246" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="18" font-weight="800">$elemMatch</text>
+</svg>

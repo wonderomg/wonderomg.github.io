@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="720" rx="14" fill="#0f172a"/>
+  <text x="580" y="40" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="21" font-weight="700">AgentScope ReActAgent 核心运行架构与数据流全景图</text>
+  <text x="580" y="64" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13">一切组件围绕统一消息载体 Msg 流转，LLM 本身无状态，由 ReAct 循环状态机驱动推理与行动闭环</text>
+
+  <!-- Left: User / Caller -->
+  <rect x="24" y="265" width="144" height="150" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.8"/>
+  <text x="96" y="298" text-anchor="middle" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15" font-weight="700">用户 / 上游服务</text>
+  <text x="96" y="322" text-anchor="middle" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">User / Caller</text>
+  <rect x="38" y="338" width="116" height="28" rx="6" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="96" y="357" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">① 输入 Msg</text>
+  <rect x="38" y="374" width="116" height="28" rx="6" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1"/>
+  <text x="96" y="393" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">⑥ 最终回复 Msg</text>
+
+  <!-- Center: ReActAgent Engine Container -->
+  <rect x="208" y="92" width="524" height="492" rx="16" fill="#131c31" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="228" y="78" width="276" height="28" rx="6" fill="#1d4ed8"/>
+  <text x="366" y="97" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13" font-weight="700">ReActAgent (for iter in max_iters)</text>
+
+  <!-- Hook AOP Banner -->
+  <rect x="228" y="118" width="484" height="38" rx="8" fill="rgba(192,132,252,0.12)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="470" y="142" text-anchor="middle" fill="#e9d5ff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="600">AOP 切面钩子 (Hooks)：pre/post_reply · reasoning · acting · observe · print</text>
+
+  <!-- Memory Pillar inside Agent (width 484) -->
+  <rect x="228" y="172" width="484" height="92" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.6"/>
+  <text x="246" y="197" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="14" font-weight="700">Memory（记忆栈：InMemory / Redis / SQL + 长期记忆）</text>
+  <text x="246" y="218" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12">按序追加每轮交互的 Msg；内部由强类型 ContentBlock 拼装：</text>
+  <rect x="246" y="230" width="98" height="24" rx="5" fill="#334155"/>
+  <text x="295" y="246" text-anchor="middle" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">TextBlock</text>
+  <rect x="356" y="230" width="112" height="24" rx="5" fill="#334155"/>
+  <text x="412" y="246" text-anchor="middle" fill="#c4b5fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">ThinkingBlock</text>
+  <rect x="480" y="230" width="108" height="24" rx="5" fill="#334155"/>
+  <text x="534" y="246" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">ToolUseBlock</text>
+  <rect x="600" y="230" width="96" height="24" rx="5" fill="#334155"/>
+  <text x="648" y="246" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">ToolResult</text>
+
+  <!-- Step A: _reasoning() (x=228..436, width=208) -->
+  <rect x="228" y="308" width="208" height="145" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="332" y="336" text-anchor="middle" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="14.5" font-weight="700">② _reasoning()</text>
+  <text x="332" y="358" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="600">推理阶段（大脑决策）</text>
+  <text x="244" y="384" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 读取 sys_prompt + Memory</text>
+  <text x="244" y="405" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 附带激活工具 JSON Schema</text>
+  <text x="244" y="426" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 决定：调工具 or 最终回复</text>
+
+  <!-- Step B: _acting() (x=504..712, width=208; 68px clean gap from _reasoning!) -->
+  <rect x="504" y="308" width="208" height="145" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+  <text x="608" y="336" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="14.5" font-weight="700">④ _acting()</text>
+  <text x="608" y="358" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="600">行动与观察（手脚执行）</text>
+  <text x="518" y="384" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 解析 ToolUse（支持并发）</text>
+  <text x="518" y="405" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 交由 Toolkit 执行本地/MCP</text>
+  <text x="518" y="426" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 结果封装 ToolResult 存记忆</text>
+
+  <!-- Realtime Steering / Finish bar (width 484) -->
+  <rect x="228" y="476" width="484" height="88" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+  <text x="246" y="501" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">循环终止与实时控制（Convergence &amp; Realtime Steering）</text>
+  <text x="246" y="524" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 正常收敛：无外部工具调用 / 触发 generate_response / structured_model 通过</text>
+  <text x="246" y="545" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• 异常保护：达 max_iters 兜底总结，或调用 interrupt() 走 handle_interrupt 中断</text>
+
+  <!-- Right Top: Formatter + LLM Model (x=780..1136, width=356) -->
+  <rect x="780" y="105" width="356" height="210" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="958" y="133" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15.5" font-weight="700">③ Formatter + Model（推理层）</text>
+  <rect x="798" y="148" width="320" height="68" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="958" y="170" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">Formatter（协议方言翻译官）</text>
+  <text x="958" y="191" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">ChatFormatter(单聊) / MultiAgent(群聊折叠)</text>
+  <text x="958" y="208" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">负责 Msg → 厂商 JSON 转换与 Token 窗口截断</text>
+
+  <rect x="798" y="228" width="320" height="70" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="958" y="251" text-anchor="middle" fill="#bfdbfe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">Model（无状态大模型 CPU）</text>
+  <text x="958" y="272" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">DashScope(Qwen) / OpenAI / DeepSeek / Claude</text>
+  <text x="958" y="289" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">本身不保存会话历史，每次调用均为纯函数推理</text>
+
+  <!-- Right Bottom: Toolkit (x=780..1136, width=356) -->
+  <rect x="780" y="348" width="356" height="224" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.8"/>
+  <text x="958" y="376" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15.5" font-weight="700">⑤ Toolkit（工具箱与外部环境）</text>
+  <rect x="798" y="392" width="320" height="50" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="958" y="414" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="600">本地函数注册 (Python Docstring / Java @Tool)</text>
+  <text x="958" y="432" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">自动反射提取参数类型生成 JSON Schema</text>
+
+  <rect x="798" y="450" width="320" height="50" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="958" y="472" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="600">MCP 服务接入 &amp; 代码/Shell 沙箱</text>
+  <text x="958" y="490" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">支持细粒度工具权限控制与异步并发调用</text>
+
+  <rect x="798" y="508" width="320" height="48" rx="8" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.2"/>
+  <text x="958" y="528" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12" font-weight="700">Meta-Tool (reset_equipped_tools)</text>
+  <text x="958" y="546" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">按需动态挂载工具组，避免数十个工具撑爆上下文</text>
+
+  <!-- Arrows (generous spacing, zero border overlap!) -->
+  <line x1="168" y1="322" x2="224" y2="322" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <line x1="224" y1="392" x2="168" y2="392" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <!-- Memory -> _reasoning (y=264 to y=304: 40px gap) -->
+  <line x1="332" y1="264" x2="332" y2="304" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+  <!-- _reasoning -> _acting (x=436 to x=500: 64px gap!) -->
+  <line x1="436" y1="376" x2="500" y2="376" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="468" y="366" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="10.5">ToolUse</text>
+
+  <!-- _acting -> Memory (y=308 to y=268: 40px gap, label placed cleanly to the right at y=291!) -->
+  <line x1="608" y1="308" x2="608" y2="268" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="618" y="291" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">写回观察结果</text>
+
+  <!-- _reasoning <-> Formatter/Model -->
+  <path d="M 436 326 L 750 326 L 750 195 L 776 195" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <path d="M 780 262 L 762 262 L 762 342 L 440 342" fill="none" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+
+  <!-- _acting <-> Toolkit -->
+  <line x1="712" y1="402" x2="776" y2="402" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <line x1="780" y1="432" x2="716" y2="432" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Legend -->
+  <rect x="24" y="606" width="1112" height="88" rx="10" fill="#162033" stroke="#334155" stroke-width="1.2"/>
+  <text x="44" y="632" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13.5" font-weight="700">核心心智模型（一句话记住六大组件分工）：</text>
+  <text x="44" y="656" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12">• Model = 无状态纯函数 CPU（重启/跨请求即失忆）      • Memory = 进程调用栈 / WAL 日志（存全部历史 Msg）      • Formatter = JDBC 方言驱动（屏蔽各家 API 差异）</text>
+  <text x="44" y="678" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12">• Toolkit = RPC 注册与反射执行器（给大脑装上手脚）    • Hook = Spring AOP 切面（无侵入审计/改写/人工审批）    • ReActAgent = 带熔断器的事件循环状态机</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071917"/><stop offset="55%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <rect x="88" y="142" width="7" height="280" rx="3.5" fill="#2dd4bf"/>
+  <text x="118" y="168" fill="#2dd4bf" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="17" font-weight="700" letter-spacing="2">DATABASE · SEQUENCE ID</text>
+  <text x="118" y="256" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="48" font-weight="800">MongoDB 实现自增 ID 序列</text>
+  <text x="118" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5" font-weight="500">对比 MySQL / Oracle 自增机制 · findAndModify 原子序列方案</text>
+  <text x="118" y="404" fill="#fbbf24" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16.5" font-weight="700">[分布式发号]</text>
+  <text x="235" y="404" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16">Atomic $inc Sequence Generator</text>
+
+  <!-- 4 Ascending 3D Isometric Pillars -->
+  
+  <g>
+    <polygon points="955,338.0 1000.032,364.0 955,390 909.968,364.0" fill="#34d399"/>
+    <polygon points="909.968,364.0 955,390 955,455 909.968,429.0" fill="#059669"/>
+    <polygon points="955,390 1000.032,364.0 1000.032,429.0 955,455" fill="#047857"/>
+    <text x="955" y="370.0" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">1001</text>
+  </g>
+  
+  <g>
+    <polygon points="1055,293.0 1100.032,319.0 1055,345 1009.968,319.0" fill="#2dd4bf"/>
+    <polygon points="1009.968,319.0 1055,345 1055,455 1009.968,429.0" fill="#0d9488"/>
+    <polygon points="1055,345 1100.032,319.0 1100.032,429.0 1055,455" fill="#0f766e"/>
+    <text x="1055" y="325.0" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">1002</text>
+  </g>
+  
+  <g>
+    <polygon points="1155,243.0 1200.032,269.0 1155,295 1109.968,269.0" fill="#38bdf8"/>
+    <polygon points="1109.968,269.0 1155,295 1155,455 1109.968,429.0" fill="#0284c7"/>
+    <polygon points="1155,295 1200.032,269.0 1200.032,429.0 1155,455" fill="#0369a1"/>
+    <text x="1155" y="275.0" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">1003</text>
+  </g>
+  
+  <g>
+    <polygon points="1255,188.0 1300.032,214.0 1255,240 1209.968,214.0" fill="#fbbf24"/>
+    <polygon points="1209.968,214.0 1255,240 1255,455 1209.968,429.0" fill="#d97706"/>
+    <polygon points="1255,240 1300.032,214.0 1300.032,429.0 1255,455" fill="#b45309"/>
+    <text x="1255" y="220.0" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">+1</text>
+  </g>
+  <text x="1105" y="495" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="700">findAndModify(&#123; $inc: &#123; seq: 1 &#125; &#125;)</text>
+</svg>

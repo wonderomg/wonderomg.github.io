@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917"/><stop offset="55%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <text x="76" y="290" fill="rgba(255,255,255,0.05)" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="190" font-weight="900">GC</text>
+  <text x="96" y="156" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700"># JAVA · JVM MEMORY</text>
+  <text x="96" y="248" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="48" font-weight="800">Java =null 与 clear() 辨析</text>
+  <line x1="96" y1="286" x2="420" y2="286" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+  <text x="96" y="340" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5">JVM 引用可达性分析 · 容器槽位清理开销与内存回收时机</text>
+  <rect x="96" y="392" width="128" height="34" rx="6" fill="#fb923c" fill-opacity="0.22"/>
+  <text x="160" y="415" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15.5" font-weight="700">Java 性能</text>
+  <text x="242" y="415" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15.5">GC Root Reachability vs O(N) Clear</text>
+
+  <!-- Floating Heap Cubes & Severed Link -->
+  <g transform="translate(910, 145)">
+    <circle cx="70" cy="70" r="52" fill="#0f172a" stroke="#fb923c" stroke-width="3"/>
+    <text x="70" y="66" text-anchor="middle" fill="#fed7aa" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="800">GC Root</text>
+    <text x="70" y="88" text-anchor="middle" fill="#f87171" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13">= null</text>
+    <line x1="130" y1="70" x2="225" y2="70" stroke="#f87171" stroke-width="3.5" stroke-dasharray="8 6"/>
+    <text x="178" y="60" text-anchor="middle" fill="#fca5a5" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="24" font-weight="900">✕</text>
+    <rect x="235" y="28" width="165" height="84" rx="14" fill="rgba(15,23,42,0.5)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="317" y="66" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15" font-weight="700">不可达对象整块回收</text>
+    <text x="317" y="92" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13">O(1) 断引用</text>
+
+    <!-- Bottom: clear() -->
+    <rect x="20" y="185" width="380" height="96" rx="16" fill="rgba(15,23,42,0.82)" stroke="#facc15" stroke-width="2.2"/>
+    <text x="210" y="218" text-anchor="middle" fill="#fef08a" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="800">list.clear() → 保留底层数组壳，逐槽置空 O(N)</text>
+    <g transform="translate(55, 232)">
+      <rect x="0" y="0" width="60" height="30" rx="5" fill="#292524" stroke="#fbbf24"/><text x="30" y="20" text-anchor="middle" fill="#fde68a" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12">null</text>
+      <rect x="68" y="0" width="60" height="30" rx="5" fill="#292524" stroke="#fbbf24"/><text x="98" y="20" text-anchor="middle" fill="#fde68a" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12">null</text>
+      <rect x="136" y="0" width="60" height="30" rx="5" fill="#292524" stroke="#fbbf24"/><text x="166" y="20" text-anchor="middle" fill="#fde68a" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12">null</text>
+      <rect x="204" y="0" width="66" height="30" rx="5" fill="#064e3b" stroke="#34d399"/><text x="237" y="20" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="12">复用</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="540" viewBox="0 0 1140 540">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+  <rect width="1140" height="540" rx="14" fill="#0f172a"/>
+  <text x="570" y="40" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="21" font-weight="700">单步断点推演（Dry Run）：Memory 在两轮 ReAct 循环中的真实增长轨迹</text>
+  <text x="570" y="64" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13">任务示例：「查一下 order-service 过去 5 分钟为什么报警？」—— 注意看第 2 轮发给大模型的上下文是如何像滚雪球一样变大的</text>
+
+  <!-- Column 1: Iter 1 Reasoning -->
+  <rect x="26" y="92" width="340" height="390" rx="12" fill="#162033" stroke="#38bdf8" stroke-width="1.8"/>
+  <rect x="42" y="108" width="308" height="32" rx="6" fill="#0284c7"/>
+  <text x="196" y="129" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="14" font-weight="700">第 1 轮：_reasoning #1（初次决策）</text>
+
+  <text x="44" y="164" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">打包发给 LLM 的上下文快照：</text>
+  <rect x="44" y="174" width="304" height="34" rx="6" fill="#1e293b" stroke="#475569"/>
+  <text x="56" y="195" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">[SYS] 你是运维助手 + 工具Schema列表</text>
+  <rect x="44" y="214" width="304" height="38" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="56" y="237" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">M0 [USER] TextBlock("order-service报警?")</text>
+
+  <text x="44" y="280" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">LLM 返回并追加进 Memory 的 M1：</text>
+  <rect x="44" y="290" width="304" height="86" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="56" y="313" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5" font-weight="700">M1 [ASSISTANT]</text>
+  <text x="56" y="334" fill="#c4b5fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">• ThinkingBlock: "先查最近错误日志"</text>
+  <text x="56" y="355" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">• ToolUseBlock: query_error_logs(</text>
+  <text x="72" y="370" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">service="order-service", min=5)</text>
+
+  <text x="44" y="408" fill="#fbbf24" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">判定：检测到 ToolUseBlock → 进入 _acting()</text>
+  <text x="44" y="432" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">此时还没法回答用户，大模型主动请求外部工具</text>
+
+  <!-- Column 2: Iter 1 Acting -->
+  <rect x="400" y="92" width="340" height="390" rx="12" fill="#162033" stroke="#34d399" stroke-width="1.8"/>
+  <rect x="416" y="108" width="308" height="32" rx="6" fill="#059669"/>
+  <text x="570" y="129" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="14" font-weight="700">第 1 轮：_acting #1（本地执行与观察）</text>
+
+  <text x="418" y="164" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">Toolkit 拦截并真实执行本地/MCP函数：</text>
+  <rect x="418" y="174" width="304" height="68" rx="8" fill="#064e3b" stroke="#34d399"/>
+  <text x="430" y="198" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5">await toolkit.call_tool_function(...)</text>
+  <text x="430" y="220" fill="#a7f3d0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12">→ 查出真实报错：HikariPool-1 Timeout</text>
+  <text x="430" y="236" fill="#a7f3d0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">   (数据库连接池 30/30 已打满)</text>
+
+  <text x="418" y="274" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">封装为 Observation 追加进 Memory 的 M2：</text>
+  <rect x="418" y="284" width="304" height="74" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="430" y="307" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5" font-weight="700">M2 [SYSTEM / TOOL]</text>
+  <text x="430" y="328" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">• ToolResultBlock(id="call_01",</text>
+  <text x="444" y="346" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">output="HikariPool-1 Timeout 30/30")</text>
+
+  <text x="418" y="395" fill="#fbbf24" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">注意：此时不调大模型，仅写回 Memory！</text>
+  <text x="418" y="420" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">当前 Memory 栈已累积：[M0, M1, M2]</text>
+  <text x="418" y="442" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">循环自动进入 iter=2，带着新证据重回大脑</text>
+
+  <!-- Column 3: Iter 2 Reasoning & Finish -->
+  <rect x="774" y="92" width="340" height="390" rx="12" fill="#162033" stroke="#a855f7" stroke-width="1.8"/>
+  <rect x="790" y="108" width="308" height="32" rx="6" fill="#7c3aed"/>
+  <text x="944" y="129" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="14" font-weight="700">第 2 轮：_reasoning #2（汇总收敛）</text>
+
+  <text x="792" y="164" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">全量重发给无状态 LLM 的上下文（变长了！）：</text>
+  <rect x="792" y="174" width="304" height="114" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="804" y="195" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">[SYS] 系统提示词 + 工具Schema</text>
+  <text x="804" y="215" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">M0 [USER] "order-service报警?"</text>
+  <text x="804" y="235" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">M1 [ASST] ToolUse(query_error_logs)</text>
+  <text x="804" y="255" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11">M2 [TOOL] ToolResult("HikariPool满")</text>
+  <text x="804" y="277" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">↑ 每一轮都会把前面所有轮次重新喂一遍！</text>
+
+  <text x="792" y="314" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">证据充足，LLM 输出最终回复 M3：</text>
+  <rect x="792" y="324" width="304" height="76" rx="8" fill="#2e1065" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="804" y="346" fill="#f3e8ff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="11.5" font-weight="700">M3 [ASSISTANT]（无外部工具调用）</text>
+  <text x="804" y="367" fill="#e9d5ff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">• TextBlock / generate_response:</text>
+  <text x="804" y="387" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11">"根因是连接池 30/30 耗尽，建议排查慢SQL..."</text>
+
+  <text x="792" y="428" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12.5" font-weight="700">判定：任务完成 → 跳出循环返回 M3！</text>
+  <text x="792" y="450" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="11.5">最终 Memory 定格为 [M0, M1, M2, M3]</text>
+
+  <!-- Connecting Arrows between columns -->
+  <line x1="366" y1="285" x2="397" y2="285" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#a1)"/>
+  <line x1="740" y1="285" x2="771" y2="285" stroke="#34d399" stroke-width="2.4" marker-end="url(#a2)"/>
+
+  <!-- Footer Insight -->
+  <text x="570" y="516" text-anchor="middle" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="600">💡 看懂这张图就立刻明白：为什么 ReAct 轮次越多 Token 消耗呈 O(N²) 增长，以及为什么长结果卸载和上下文压缩在生产环境里是刚需！</text>
+</svg>

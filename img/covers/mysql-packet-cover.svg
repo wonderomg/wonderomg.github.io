@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a0b2e"/><stop offset="55%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <rect x="88" y="142" width="7" height="280" rx="3.5" fill="#fb923c"/>
+  <text x="118" y="168" fill="#fb923c" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="17" font-weight="700" letter-spacing="2">MYSQL · IBATIS · RESIN</text>
+  <text x="118" y="256" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="44" font-weight="800">Packet for query is too large</text>
+  <text x="118" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5" font-weight="500">iBatis + Resin 连接 MySQL 通信包超限报错定位与调优</text>
+  <text x="118" y="404" fill="#c084fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16.5" font-weight="700">[参数调优]</text>
+  <text x="235" y="404" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16">max_allowed_packet = 64M</text>
+
+  <!-- Rotated Diamond Emblem + Expanding Gate -->
+  <polygon points="1115,115 1295,295 1115,475 935,295" fill="rgba(15,23,42,0.72)" stroke="#fb923c" stroke-width="3"/>
+  <polygon points="1115,142 1268,295 1115,448 962,295" fill="none" stroke="rgba(251,191,36,0.4)" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1115" y="268" text-anchor="middle" fill="#fdba74" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">max_allowed_packet</text>
+  <text x="1115" y="318" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="38" font-weight="900">64 MB</text>
+  <text x="1115" y="358" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="15" font-weight="700">✓ 突破默认阈值限制</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <!-- Full-bleed Diagonal Split Thumbnail (Zero Rectangular Card!) -->
+  <polygon points="0,0 480,0 205,320 0,320" fill="#064e3b"/>
+  <polygon points="480,0 480,320 205,320 275,0" fill="#7c2d12"/>
+  <line x1="275" y1="0" x2="205" y2="320" stroke="#fbbf24" stroke-width="4"/>
+  <text x="182" y="138" text-anchor="middle" fill="#ecfdf5" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="32" font-weight="900">#&#123;&#125;</text>
+  <text x="180" y="168" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">✓ 预编译</text>
+  <text x="298" y="176" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="32" font-weight="900">$&#123;&#125;</text>
+  <text x="300" y="206" text-anchor="middle" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">⚠ 拼接</text>
+</svg>

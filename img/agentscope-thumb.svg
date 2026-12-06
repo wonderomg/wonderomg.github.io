@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="tbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="tring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#tbg)"/>
+  <!-- Everything important sits inside the central 240x240 square (x=120..360, y=40..280) so 64x64 AND 217x150 crops keep 100% of text! -->
+  <circle cx="240" cy="160" r="108" fill="rgba(56,189,248,0.08)" stroke="url(#tring)" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <circle cx="240" cy="160" r="76" fill="rgba(15,23,42,0.75)" stroke="rgba(52,211,153,0.45)" stroke-width="1.5"/>
+
+  <!-- 3 cycle dots on the ring -->
+  <circle cx="240" cy="52" r="9" fill="#38bdf8"/>
+  <circle cx="333" cy="214" r="9" fill="#34d399"/>
+  <circle cx="147" cy="214" r="9" fill="#fbbf24"/>
+
+  <text x="240" y="138" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13" font-weight="700">AGENTSCOPE</text>
+  <text x="240" y="172" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="30" font-weight="800">ReAct</text>
+  <rect x="192" y="188" width="96" height="24" rx="12" fill="rgba(2,132,199,0.85)"/>
+  <text x="240" y="204" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="12" font-weight="700">0 → 1 第 01 篇</text>
+</svg>

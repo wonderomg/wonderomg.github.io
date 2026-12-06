@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#082f49"/><stop offset="55%" stop-color="#0e7490"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  <!-- Wireframe globe arcs -->
+  <ellipse cx="1120" cy="300" rx="210" ry="95" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" transform="rotate(-22 1120 300)"/>
+  <ellipse cx="1120" cy="300" rx="210" ry="95" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" transform="rotate(22 1120 300)"/>
+  
+  <path d="M 76 136 L 76 108 L 106 108" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M 76 438 L 76 466 L 106 466" fill="none" stroke="#34d399" stroke-width="3"/>
+  <rect x="96" y="126" width="229" height="36" rx="18" fill="rgba(255,255,255,0.10)" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="210" y="149" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="700">WEB · CROSS-ORIGIN</text>
+  <text x="96" y="252" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="54" font-weight="800">前后端分离跨域访问方案</text>
+  <text x="96" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5">浏览器同源策略机制 · CORS 响应头授权与 JSONP 实战对比</text>
+  <text x="96" y="414" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">▸ 前后端分离  ·  Access-Control-Allow-Origin</text>
+
+  <!-- Offset Overlapping Browser & Server Windows -->
+  <rect x="895" y="145" width="235" height="150" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <circle cx="920" cy="170" r="5" fill="#f87171"/><circle cx="936" cy="170" r="5" fill="#fbbf24"/><circle cx="952" cy="170" r="5" fill="#34d399"/>
+  <text x="1012" y="225" text-anchor="middle" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="20" font-weight="800">Web :8080</text>
+  <text x="1012" y="258" text-anchor="middle" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13">Frontend Origin</text>
+
+  <rect x="1085" y="285" width="235" height="150" rx="14" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/>
+  <text x="1202" y="355" text-anchor="middle" fill="#ecfdf5" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="20" font-weight="800">API :9000</text>
+  <text x="1202" y="388" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="13">Allow-Origin: *</text>
+
+  <!-- Center CORS Bridge Pill overlapping both -->
+  <rect x="1030" y="252" width="150" height="54" rx="27" fill="#0284c7" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="1105" y="286" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="18" font-weight="900">⇄ CORS</text>
+</svg>

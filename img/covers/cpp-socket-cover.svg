@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#2e1065"/><stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <path d="M 76 136 L 76 108 L 106 108" fill="none" stroke="#818cf8" stroke-width="3"/>
+  <path d="M 76 438 L 76 466 L 106 466" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <rect x="96" y="126" width="250" height="36" rx="18" fill="rgba(255,255,255,0.10)" stroke="#818cf8" stroke-width="1.4"/>
+  <text x="221" y="149" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="700">C++ · NETWORK SOCKET</text>
+  <text x="96" y="252" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="48" font-weight="800">Socket send 与 recv 详解</text>
+  <text x="96" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5">内核发送/接收缓冲区 · 阻塞机制 · 返回值状态机解析</text>
+  <text x="96" y="414" fill="#818cf8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">▸ 全双工通信  ·  Kernel SendBuf &amp; RecvBuf</text>
+
+  <!-- Bold Twin Full-Duplex Pipes with Chevrons -->
+  <g transform="translate(895, 165)">
+    <rect x="0" y="0" width="415" height="92" rx="46" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2.5"/>
+    <polygon points="55,26 85,46 55,66 72,66 102,46 72,26" fill="#38bdf8"/>
+    <polygon points="105,26 135,46 105,66 122,66 152,46 122,26" fill="#7dd3fc"/>
+    <text x="270" y="54" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="24" font-weight="800">send() ──▶</text>
+
+    <rect x="0" y="150" width="415" height="92" rx="46" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="2.5"/>
+    <text x="155" y="204" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="24" font-weight="800">◀── recv()</text>
+    <polygon points="355,176 325,196 355,216 338,216 308,196 338,176" fill="#34d399"/>
+    <polygon points="305,176 275,196 305,216 288,216 258,196 288,176" fill="#6ee7b7"/>
+  </g>
+</svg>

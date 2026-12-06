@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <rect width="480" height="320" fill="#1d1442"/>
+  <!-- Twin Opposing Pill Channels -->
+  <rect x="136" y="76" width="208" height="62" rx="31" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="240" y="115" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="21" font-weight="800">send ──▶</text>
+  <rect x="136" y="182" width="208" height="62" rx="31" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2.5"/>
+  <text x="240" y="221" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="21" font-weight="800">◀── recv</text>
+</svg>

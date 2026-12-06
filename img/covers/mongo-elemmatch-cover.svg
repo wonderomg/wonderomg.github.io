@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b132b"/><stop offset="55%" stop-color="#064e3b"/><stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <path d="M 76 136 L 76 108 L 106 108" fill="none" stroke="#34d399" stroke-width="3"/>
+  <path d="M 76 438 L 76 466 L 106 466" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <rect x="96" y="126" width="200" height="36" rx="18" fill="rgba(255,255,255,0.10)" stroke="#34d399" stroke-width="1.4"/>
+  <text x="196" y="149" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="700">MONGODB · QUERY</text>
+  <text x="96" y="252" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="48" font-weight="800">MongoDB $elemMatch 实战</text>
+  <text x="96" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5">内嵌文档数组精准查询 · 单元素多条件同时满足约束解析</text>
+  <text x="96" y="414" fill="#34d399" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">▸ 集合查询  ·  Same-Element Multi-Predicate Filter</text>
+
+  <!-- Intersecting Venn Lenses -->
+  <circle cx="1040" cy="285" r="135" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.5"/>
+  <circle cx="1185" cy="285" r="135" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2.5"/>
+  <text x="975" y="280" text-anchor="middle" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">type=="exam"</text>
+  <text x="1250" y="280" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16" font-weight="700">score &gt; 80</text>
+  <rect x="1055" y="252" width="115" height="64" rx="14" fill="#065f46" stroke="#fbbf24" stroke-width="2.5"/>
+  <text x="1112" y="281" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="15" font-weight="800">$elemMatch</text>
+  <text x="1112" y="303" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="13" font-weight="700">同元素交集 ✓</text>
+  <text x="1112" y="468" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="14.5">防止数组不同元素拼凑条件导致的误命中</text>
+</svg>

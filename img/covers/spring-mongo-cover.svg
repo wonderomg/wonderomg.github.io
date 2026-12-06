@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#052e16"/><stop offset="55%" stop-color="#14532d"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg)"/>
+  
+  <rect x="88" y="142" width="7" height="280" rx="3.5" fill="#4ade80"/>
+  <text x="118" y="168" fill="#4ade80" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="17" font-weight="700" letter-spacing="2">JAVA · SPRING · MONGODB</text>
+  <text x="118" y="256" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="54" font-weight="800">SpringMVC 整合 MongoDB</text>
+  <text x="118" y="326" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Ubuntu, sans-serif" font-size="22.5" font-weight="500">IDEA + Maven + SpringData + SpringMVC 从零工程搭建</text>
+  <text x="118" y="404" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16.5" font-weight="700">[全栈搭建]</text>
+  <text x="235" y="404" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="16">SpringData MongoTemplate</text>
+
+  <!-- S-Curve Bezier Pipeline + Cascading Pills -->
+  <path d="M 985 185 C 1120 185, 1020 300, 1145 300 C 1260 300, 1150 415, 1245 415" fill="none" stroke="#4ade80" stroke-width="4" stroke-dasharray="8 6"/>
+  <rect x="885" y="145" width="215" height="66" rx="33" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="992" y="185" text-anchor="middle" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="18" font-weight="800">SpringMVC</text>
+
+  <rect x="995" y="267" width="225" height="66" rx="33" fill="#0f172a" stroke="#4ade80" stroke-width="2.5"/>
+  <text x="1107" y="307" text-anchor="middle" fill="#bbf7d0" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="18" font-weight="800">SpringData</text>
+
+  <rect x="1105" y="389" width="215" height="66" rx="33" fill="#065f46" stroke="#fbbf24" stroke-width="2.5"/>
+  <text x="1212" y="429" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, 'Source Code Pro', Menlo, monospace" font-size="18" font-weight="800">MongoDB</text>
+</svg>

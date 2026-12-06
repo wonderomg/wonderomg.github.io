@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><script>(function(){try{var t=localStorage.getItem("icarus-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><meta><title>AgentScope ReAct实践(1)-核心概念全景与底层循环拆解 - WONDEROMG</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="WONDEROMG"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WONDEROMG"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="🔍最近在系统梳理大模型智能体（AI Agent）的生产落地，对比了手写 Function Calling 循环、LangGraph 图编排和阿里开源的 AgentScope（目前已演进至 Python 1.0 与基于响应式编程的 Java 2.0）。很多讲 ReAct 的文章一上来就甩一堆学术名词和 API，看完还是不知道代码跑起来时内存里到底发生了什么🤔。这个系列打算用最直白的工程视角和「单"><meta property="og:type" content="blog"><meta property="og:title" content="WONDEROMG"><meta property="og:url" content="https://wonderomg.github.io/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/"><meta property="og:site_name" content="WONDEROMG"><meta property="og:description" content="🔍最近在系统梳理大模型智能体（AI Agent）的生产落地，对比了手写 Function Calling 循环、LangGraph 图编排和阿里开源的 AgentScope（目前已演进至 Python 1.0 与基于响应式编程的 Java 2.0）。很多讲 ReAct 的文章一上来就甩一堆学术名词和 API，看完还是不知道代码跑起来时内存里到底发生了什么🤔。这个系列打算用最直白的工程视角和「单"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://wonderomg.github.io/img/agentscope-react-cover.svg"><meta property="article:published_time" content="2026-12-06T03:15:00.000Z"><meta property="article:modified_time" content="2026-12-06T03:25:55.787Z"><meta property="article:author" content="wonderomg"><meta property="article:tag" content="agentscope"><meta property="article:tag" content="ReAct"><meta property="article:tag" content="AI Agent"><meta property="twitter:card" content="summary"><meta property="twitter:image" content="/img/agentscope-react-cover.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://wonderomg.github.io/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/"},"headline":"AgentScope ReAct实践(1)-核心概念全景与底层循环拆解","image":[],"datePublished":"2026-12-06T03:15:00.000Z","dateModified":"2026-12-06T03:25:55.787Z","author":{"@type":"Person","name":"wonderomg"},"publisher":{"@type":"Organization","name":"WONDEROMG","logo":{"@type":"ImageObject","url":"https://wonderomg.github.io/img/logo.svg"}},"description":"🔍最近在系统梳理大模型智能体（AI Agent）的生产落地，对比了手写 Function Calling 循环、LangGraph 图编排和阿里开源的 AgentScope（目前已演进至 Python 1.0 与基于响应式编程的 Java 2.0）。很多讲 ReAct 的文章一上来就甩一堆学术名词和 API，看完还是不知道代码跑起来时内存里到底发生了什么🤔。这个系列打算用最直白的工程视角和「单"}</script><link rel="canonical" href="https://wonderomg.github.io/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/"><link rel="alternate" href="/rss2.xml" title="WONDEROMG" type="application/atom+xml"><link rel="icon" href="/img/favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.2/css/all.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@9.12.0/styles/atom-one-light.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link rel="stylesheet" href="/css/default.css"><!--!--><style>html:not(.icarus-animated) body>.footer,html:not(.icarus-animated) body>.navbar,html:not(.icarus-animated) body>.section,html:not(.icarus-animated) #pjax-container>.footer,html:not(.icarus-animated) #pjax-container>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/css/justifiedGallery.min.css"><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/pace-js@1.0.2/pace.min.js"></script><!--!--><!--!--><meta name="generator" content="Hexo 5.4.0"></head><body class="is-2-column"><nav class="navbar navbar-main"><div class="container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a></div><div class="navbar-end"><a class="navbar-item catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a><a class="navbar-item theme-toggle" id="theme-toggle" title="切换深浅色模式" aria-label="切换深浅色模式" href="javascript:;"><i class="fas fa-moon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></div></div></div></nav><div id="pjax-container" data-body-class="is-2-column"><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="/img/agentscope-react-cover.svg" alt="AgentScope ReAct实践(1)-核心概念全景与底层循环拆解"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-12-06T03:15:00.000Z" title="2026/12/6 11:15:00">2026-12-06</time>发表</span><span class="level-item"><time dateTime="2026-12-06T03:25:55.787Z" title="2026/12/6 11:25:55">2026-12-06</time>更新</span><span class="level-item"><a class="link-muted" href="/categories/agentscope/">agentscope</a></span><span class="level-item">38 分钟读完 (大约5744个字)</span></div></div><h1 class="title is-3 is-size-4-mobile">AgentScope ReAct实践(1)-核心概念全景与底层循环拆解</h1><div class="content"><p>🔍最近在系统梳理大模型智能体（AI Agent）的生产落地，对比了手写 Function Calling 循环、LangGraph 图编排和阿里开源的 <strong>AgentScope</strong>（目前已演进至 Python 1.0 与基于响应式编程的 Java 2.0）。很多讲 ReAct 的文章一上来就甩一堆学术名词和 API，看完还是不知道代码跑起来时内存里到底发生了什么🤔。这个系列打算用最直白的工程视角和「单步断点推演」的方式，把 <strong>AgentScope ReAct 从 0 到 1 落地</strong>彻底扒清楚，每一篇只吃透一个核心切面。</p>
+<span id="more"></span>
+
+<p><strong>AgentScope ReAct 从 0 到 1 落地系列规划：</strong></p>
+<ul>
+<li><strong>(1) 核心概念全景与底层循环拆解（本篇：把黑盒扒干净）</strong></li>
+<li>(2) 环境搭建、最小闭环实战与 AgentScope Studio 可视化抓包（待更新）</li>
+<li>(3) <code>Msg</code> 消息积木与 <code>Formatter</code> 方言机制：为什么多 Agent 一群聊就乱？（待更新）</li>
+<li>(4) <code>Toolkit</code> 工程化：自定义工具、MCP 接入与 <code>Meta-Tool</code> 动态挂载（待更新）</li>
+<li>(5) 记忆体系与输出收敛：短期/长期 <code>Memory</code>、上下文压缩与 <code>structured_model</code>（待更新）</li>
+<li>(6) 生产级可控性：<code>Hook</code> 切面拦截、实时打断（Realtime Steering）与人工审批（待更新）</li>
+<li>(7) 从 Demo 到上线：Session 状态持久化、高并发避坑与 <code>HarnessAgent</code> 架构（待更新）</li>
+</ul>
+<hr>
+<h1 id="一、3-分钟彻底祛魅：到底什么是-ReAct？"><a href="#一、3-分钟彻底祛魅：到底什么是-ReAct？" class="headerlink" title="一、3 分钟彻底祛魅：到底什么是 ReAct？"></a>一、3 分钟彻底祛魅：到底什么是 ReAct？</h1><p>在看任何框架类名之前，我们先在脑子里建立一个最直观的物理模型。</p>
+<p>💡<strong>想像这样一个场景</strong>：你把一个绝顶聪明、博览群书的参谋关进了一间<strong>没有网、没有表、也没有数据库权限的小黑屋</strong>。这间小黑屋里的大脑，就是<strong>大语言模型（LLM）</strong>。</p>
+<p>现在线上突然报警，你隔着门问他：<em>“帮我查下 <code>order-service</code> 过去 5 分钟为什么报错，给我处理建议。”</em></p>
+<p>面对这个问题，业界经历了四代演进，看懂这四步对比，你就彻底懂了为什么会有 <strong>ReAct（Reasoning + Acting，推理与行动协同）</strong>：</p>
+<ol>
+<li><strong>Direct Prompt（直问直答）</strong><br>不给草稿纸，也不准查外部数据，逼参谋当场拍脑袋回答。结果只能是一本正经地瞎猜（幻觉）：“可能是网络抖动，也可能是 OOM……”</li>
+<li><strong>CoT（Chain-of-Thought，思维链）</strong><br>递给他一张草稿纸，允许他先一步步写推理过程（<code>Let&#39;s think step by step</code>）。他的逻辑推理能力变强了，但<strong>依然出不了小黑屋</strong>——不知道此时此刻真实的错误日志是什么，巧妇难为无米之炊。</li>
+<li><strong>单次 Function Calling（单步工具调用）</strong><br>门缝下允许递<strong>一次</strong>纸条。参谋写纸条：“帮我查 <code>order-service</code> 日志”，外面的跑腿小哥查完塞回给他，要求他<strong>立刻交卷</strong>。万一日志里显示“数据库连接超时”，还需要接着去查慢 SQL 或连接池监控呢？单次调用直接卡死。</li>
+<li><strong>ReAct（推理 → 行动 → 观察的闭环循环）</strong><br>彻底放开限制，只要在最大安全步数（<code>max_iters</code>）之内，允许参谋不断循环以下三拍动作：<ul>
+<li><strong>Reason（推理）</strong>：参谋结合手头已知线索，在草稿纸上思考下一步该干嘛；</li>
+<li><strong>Act（行动）</strong>：递出纸条，指定要调用的工具名和参数（比如先查错误日志）；</li>
+<li><strong>Observe（观察）</strong>：门外的跑腿小哥（框架）真去执行工具，把真实返回结果塞回门缝；参谋看到连接池打满，于是开启<strong>第 2 轮</strong>：“再去查一下当前活跃慢 SQL”……直到证据链闭环，给出最终结论！</li>
+</ul>
+</li>
+</ol>
+<p>用一张表横向对比这四种模式在工程上的真实差异：</p>
+<table>
+<thead>
+<tr>
+<th align="left">模式</th>
+<th align="left">核心机制</th>
+<th align="center">能否访问实时外部环境</th>
+<th align="center">能否根据报错动态改主意</th>
+<th align="left">Token 消耗与延迟</th>
+<th align="left">典型适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Direct Prompt</strong></td>
+<td align="left">一次输入 → 一次输出</td>
+<td align="center">否</td>
+<td align="center">否</td>
+<td align="left">最低（1 次调用）</td>
+<td align="left">翻译、文本润色、闲聊</td>
+</tr>
+<tr>
+<td align="left"><strong>CoT 思维链</strong></td>
+<td align="left">先生成推理草稿再给结论</td>
+<td align="center">否</td>
+<td align="center">否（纯内部推演）</td>
+<td align="left">低（1 次长输出）</td>
+<td align="left">数学题、固定上下文逻辑分析</td>
+</tr>
+<tr>
+<td align="left"><strong>单次工具调用</strong></td>
+<td align="left">调 1 次工具 → 拿结果直接答复</td>
+<td align="center">是（仅 1 步）</td>
+<td align="center">否</td>
+<td align="left">中（固定 2 次调用）</td>
+<td align="left">查天气、单一接口查询</td>
+</tr>
+<tr>
+<td align="left"><strong>ReAct 循环</strong></td>
+<td align="left"><code>(推理 → 调工具 → 看结果) × N</code></td>
+<td align="center"><strong>是（多步交互）</strong></td>
+<td align="center"><strong>是（遇错自动重试/换路）</strong></td>
+<td align="left">高（随轮次累加）</td>
+<td align="left">故障排查、代码修复、复杂业务编排</td>
+</tr>
+</tbody></table>
+<p>一句话总结：<strong>ReAct 不是什么神秘的新模型，而是一套让「无状态大模型」通过「多轮草稿 + 外部工具反馈」自己探路解决复杂问题的工作流模式。</strong></p>
+<hr>
+<h1 id="二、AgentScope-ReAct-技术架构图与六大核心名词"><a href="#二、AgentScope-ReAct-技术架构图与六大核心名词" class="headerlink" title="二、AgentScope ReAct 技术架构图与六大核心名词"></a>二、AgentScope ReAct 技术架构图与六大核心名词</h1><p>如果让你自己写一个 <code>while</code> 循环跑 ReAct，写个玩具只需要 60 行代码；但一旦上生产，你马上会撞上：<strong>不同厂商 API JSON 格式不一样、多模态与工具报文混杂、工具太多撑爆上下文、执行一半用户点了“停止生成”、线上审计与权限拦截</strong>等一地鸡毛的问题😭。</p>
+<p>阿里巴巴开源的 <strong>AgentScope</strong> 所做的事情，就是把这套循环拆解成<strong>高内聚、可插拔的六大标准件</strong>。先看下面这张全景架构图（点击图片可放大查看细节）：</p>
+<p><img src="/img/agentscope-react-arch-1.svg" alt="AgentScope ReActAgent 核心运行架构与数据流全景图"></p>
+<p>为了方便有 Java / C++ / 后端经验的同学秒懂，我把 AgentScope ReAct 里的 <strong>6 个核心名词</strong>全部翻译成我们熟悉的后端基建概念，并说明<strong>“如果删掉它会出什么事故”</strong>：</p>
+<h3 id="1-Msg-与四大-ContentBlock（统一消息载体）"><a href="#1-Msg-与四大-ContentBlock（统一消息载体）" class="headerlink" title="1. Msg 与四大 ContentBlock（统一消息载体）"></a>1. <code>Msg</code> 与四大 <code>ContentBlock</code>（统一消息载体）</h3><ul>
+<li><strong>人话说明</strong>：AgentScope 里所有模块之间传递数据的<strong>唯一标准信封</strong>（不管是用户提问、模型思考、工具调用请求还是工具返回结果，统统装在 <code>Msg</code> 里）。</li>
+<li><strong>后端类比</strong>：类似于微服务内部统一的 RPC <code>Envelope&lt;List&lt;Block&gt;&gt;</code>，而不是裸传 <code>String</code>。</li>
+<li><strong>关键细节（很多人不知道）</strong>：在 AgentScope 1.0+（及 Java 2.0）中，<code>Msg.content</code> 不再只是纯字符串，而是由强类型的<strong>积木块（Content Blocks）</strong>拼装而成：<ul>
+<li><code>TextBlock</code>：普通文本（用户说的话、最终给用户的文字回复）。</li>
+<li><code>ThinkingBlock</code>：推理模型（如 Qwen3 / DeepSeek-R1 / Claude Thinking）吐出的内部思考链轨迹。</li>
+<li><code>ToolUseBlock</code>：大模型发出的工具调用指令（包含 <code>id</code>、<code>name</code>、<code>input</code> 参数字典）。</li>
+<li><code>ToolResultBlock</code>：工具执行完毕后塞回来的结果（通过 <code>id</code> 与上面的 <code>ToolUseBlock</code> 一一配对）。</li>
+</ul>
+</li>
+<li><strong>如果没有它</strong>：思考过程、工具入参和展示文本糊在一个字符串里，前端渲染会把内部 JSON 漏给用户，下一轮发回给大模型也会触发 API Schema 校验报错。</li>
+</ul>
+<h3 id="2-Model（无状态大模型内核）"><a href="#2-Model（无状态大模型内核）" class="headerlink" title="2. Model（无状态大模型内核）"></a>2. <code>Model</code>（无状态大模型内核）</h3><ul>
+<li><strong>人话说明</strong>：对接通义千问（<code>DashScopeChatModel</code>）、OpenAI（<code>OpenAIChatModel</code>）、Anthropic、Ollama 等底层推理接口的客户端。</li>
+<li><strong>后端类比</strong>：一颗<strong>完全无状态的纯函数 CPU</strong>——断电（请求结束）即失忆，没有任何实例级会话记忆。</li>
+</ul>
+<h3 id="3-Formatter（协议方言翻译官）"><a href="#3-Formatter（协议方言翻译官）" class="headerlink" title="3. Formatter（协议方言翻译官）"></a>3. <code>Formatter</code>（协议方言翻译官）</h3><ul>
+<li><strong>人话说明</strong>：负责在发请求前，把 <code>Memory</code> 里的一串 <code>Msg</code> 翻译成目标大模型 API 要求的特定 JSON 数组，并顺带做 Token 窗口截断。</li>
+<li><strong>后端类比</strong>：<strong>MyBatis / Hibernate 的 <code>Dialect</code>（数据库方言驱动）</strong>。你在业务层写统一的 <code>Msg</code>，<code>DashScopeChatFormatter</code> 帮你转成通义格式，<code>OpenAIChatFormatter</code> 帮你转成 OpenAI 格式，换模型时业务代码一行不改。</li>
+<li><strong>如果没有它</strong>：切个底层模型就要把整个消息组装代码重写一遍；多智能体对话时还会直接撞上角色交替报错（下文第四节详解）。</li>
+</ul>
+<h3 id="4-Toolkit-与-ToolResponse（手脚与外部工具箱）"><a href="#4-Toolkit-与-ToolResponse（手脚与外部工具箱）" class="headerlink" title="4. Toolkit 与 ToolResponse（手脚与外部工具箱）"></a>4. <code>Toolkit</code> 与 <code>ToolResponse</code>（手脚与外部工具箱）</h3><ul>
+<li><strong>人话说明</strong>：管理智能体能调用的所有能力——既可以是本地 Python 函数 / Java <code>@Tool</code> 方法，也可以是远程 <strong>MCP（Model Context Protocol）</strong> 服务或代码沙箱。</li>
+<li><strong>后端类比</strong>：<strong>RPC 服务注册表 + 动态反射执行器</strong>。注册函数时，<code>Toolkit</code> 自动利用类型注解和注释（Docstring / <code>@ToolParam</code>）反射生成大模型看得懂的 JSON Schema；当 <code>_acting</code> 阶段收到 <code>ToolUseBlock</code> 时，自动寻址执行（原生支持并发调用）并包装成 <code>ToolResponse</code> 返回。</li>
+</ul>
+<h3 id="5-Memory（短期调用栈与长期记忆）"><a href="#5-Memory（短期调用栈与长期记忆）" class="headerlink" title="5. Memory（短期调用栈与长期记忆）"></a>5. <code>Memory</code>（短期调用栈与长期记忆）</h3><ul>
+<li><strong>人话说明</strong>：存放对话与工具交互历史的容器。默认 <code>InMemoryMemory</code> 存在进程内存里，生产环境可替换为 Redis / SQL 持久化实现，并可挂载向量检索类的 <code>LongTermMemory</code>。</li>
+<li><strong>后端类比</strong>：<strong>线程调用栈（短期记忆） + 外部数据库（长期记忆）</strong>。</li>
+</ul>
+<h3 id="6-Hook-与-Realtime-Steering（生命周期切面与实时方向盘）"><a href="#6-Hook-与-Realtime-Steering（生命周期切面与实时方向盘）" class="headerlink" title="6. Hook 与 Realtime Steering（生命周期切面与实时方向盘）"></a>6. <code>Hook</code> 与 <code>Realtime Steering</code>（生命周期切面与实时方向盘）</h3><ul>
+<li><strong>人话说明</strong>：<ul>
+<li><code>Hook</code> 允许你在不改 <code>ReActAgent</code> 源码的前提下，在 <code>reply</code>、<code>_reasoning</code>、<code>_acting</code>、<code>observe</code>、<code>print</code> 的<strong>前置（pre）和后置（post）</strong>插入自定义逻辑。</li>
+<li><code>Realtime Steering</code>（实时介入）允许用户在 Agent 正在长篇大论或跑耗时工具时，随时调用 <code>agent.interrupt()</code> 安全急停，走 <code>handle_interrupt</code> 优雅收尾且不污染上下文。</li>
+</ul>
+</li>
+<li><strong>后端类比</strong>：<strong>Spring AOP 环绕切面 + 线程协作式中断（<code>CancellationToken</code> / <code>asyncio.Task.cancel</code>）</strong>。</li>
+</ul>
+<hr>
+<h1 id="三、像跟断点一样：把一次-ReAct-循环逐帧跑一遍（Dry-Run）"><a href="#三、像跟断点一样：把一次-ReAct-循环逐帧跑一遍（Dry-Run）" class="headerlink" title="三、像跟断点一样：把一次 ReAct 循环逐帧跑一遍（Dry Run）"></a>三、像跟断点一样：把一次 ReAct 循环逐帧跑一遍（Dry Run）</h1><p>学算法时，印度大神 Abdul Bari 最经典的一招就是<strong>绝不空谈伪代码，一定画格子把每一步内存变量的变化推演出来</strong>。我们也用同样的方法，把 <code>ReActAgent</code> 剥掉所有外衣。</p>
+<p>在底层，<code>ReActAgent.reply()</code> 的灵魂其实就是一个精炼的状态机循环：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># AgentScope ReActAgent 核心控制流极简等价伪代码（剥离异常处理与 Hook 后）</span></span><br><span class="line"><span class="keyword">async</span> <span class="function"><span class="keyword">def</span> <span class="title">reply</span>(<span class="params">user_msg: Msg</span>) -&gt; Msg:</span></span><br><span class="line">    <span class="keyword">await</span> memory.add(user_msg)                       <span class="comment"># 1. 记录用户输入 M0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> step <span class="keyword">in</span> <span class="built_in">range</span>(max_iters):                    <span class="comment"># 2. 开启受控循环（防死循环熔断）</span></span><br><span class="line">        <span class="comment"># === 阶段 A：_reasoning（大脑决策） ===</span></span><br><span class="line">        prompt = formatter.<span class="built_in">format</span>(sys_prompt, <span class="keyword">await</span> memory.get_memory())</span><br><span class="line">        llm_output = <span class="keyword">await</span> model(prompt, tools=toolkit.get_json_schemas())</span><br><span class="line">        msg_reasoning = parse_to_msg(llm_output)</span><br><span class="line">        <span class="keyword">await</span> memory.add(msg_reasoning)              <span class="comment"># 记录模型思考与决策 M1</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 如果模型没有发出外部工具调用（或触发了结束函数），说明已经得出最终答案！</span></span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> has_external_tool_use(msg_reasoning):</span><br><span class="line">            <span class="keyword">return</span> extract_final_response(msg_reasoning)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># === 阶段 B：_acting（手脚执行 + 结果观察） ===</span></span><br><span class="line">        <span class="comment"># 支持单轮并发执行多个 ToolUseBlock</span></span><br><span class="line">        tool_results = <span class="keyword">await</span> toolkit.call_tools_parallel(msg_reasoning.get_tool_blocks())</span><br><span class="line">        msg_observation = Msg(role=<span class="string">&quot;system&quot;</span>, content=tool_results) <span class="comment"># ToolResultBlock</span></span><br><span class="line">        <span class="keyword">await</span> memory.add(msg_observation)            <span class="comment"># 3. 观察结果写回记忆 M2，进入下一轮！</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 4. 若跑满 max_iters 仍未结束，强制触发一次不带工具的兜底总结回复</span></span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">await</span> summarizing_fallback()</span><br></pre></td></tr></table></figure>
+
+<p>现在我们拿真实问题 <strong>“查一下 <code>order-service</code> 过去 5 分钟为什么报警？”</strong> 跑一次完整的内存快照追踪（对照下图从左往右看）：</p>
+<p><img src="/img/agentscope-react-dryrun-1.svg" alt="单步断点推演：Memory 在两轮 ReAct 循环中的真实增长轨迹"></p>
+<p>看清上面三个框的流转，有 <strong>3 个极其关键的运行细节</strong> 一目了然：</p>
+<ol>
+<li><strong>第 1 轮 <code>_acting</code> 结束时，并没有直接回复用户</strong>，甚至没有调大模型——它只是老老实实把查出来的 <code>HikariPool-1 Timeout (30/30)</code> 包装成 <code>ToolResultBlock</code>（<code>M2</code>）压入 <code>Memory</code> 栈顶，然后立刻触发 <code>iter = 2</code>。</li>
+<li><strong>第 2 轮 <code>_reasoning</code> 时，大模型收到的不是只有 <code>M2</code><strong>，而是 <code>[SYS + M0 + M1 + M2]</code> 的</strong>全量历史快照</strong>！因为大模型没有记忆，如果不把 <code>M1</code>（它自己上一轮发出的 <code>ToolUseBlock</code>）和 <code>M2</code>（配对 <code>id</code> 的 <code>ToolResultBlock</code>）成对喂回去，大模型根本不知道 <code>HikariPool</code> 这句话是从哪冒出来的。</li>
+<li><strong>万一 <code>max_iters</code> 设成了 <code>1</code> 会怎样？</strong> 循环跑完第 1 轮还没来得及看 <code>M2</code> 总结就退出了，AgentScope 会触发兜底总结机制，避免直接抛异常给前端。</li>
+</ol>
+<hr>
+<h1 id="四、告诉你-5-件入门教程不会讲、但落地必踩的「隐藏真相」"><a href="#四、告诉你-5-件入门教程不会讲、但落地必踩的「隐藏真相」" class="headerlink" title="四、告诉你 5 件入门教程不会讲、但落地必踩的「隐藏真相」"></a>四、告诉你 5 件入门教程不会讲、但落地必踩的「隐藏真相」</h1><p>很多同学跑通了官方 Hello World 的查天气 Demo 觉得“不过如此”，一放到真实业务里就到处踩坑。下面这 <strong>5 个底层真相</strong>，是真正决定你能不能把 AgentScope ReAct 用进生产的关键：</p>
+<h3 id="真相-1：为什么-Agent-跑个五六轮，账单和延迟就暴涨？（O-N²-上下文滚雪球）"><a href="#真相-1：为什么-Agent-跑个五六轮，账单和延迟就暴涨？（O-N²-上下文滚雪球）" class="headerlink" title="真相 1：为什么 Agent 跑个五六轮，账单和延迟就暴涨？（O(N²) 上下文滚雪球）"></a>真相 1：为什么 Agent 跑个五六轮，账单和延迟就暴涨？（<code>O(N²)</code> 上下文滚雪球）</h3><p>刚才在第三节的推演图里你已经亲眼看到了：假设每次工具返回的日志 JSON 有 <code>2,000</code> Tokens，Agent 连续查了 5 次工具：</p>
+<ul>
+<li>第 1 轮输入：<code>500</code></li>
+<li>第 2 轮输入：<code>500 + 2,000 = 2,500</code></li>
+<li>第 3 轮输入：<code>500 + 4,000 = 4,500</code></li>
+<li>……5 轮累计下来，前面查过的旧日志被<strong>反复重发了 5 遍、4 遍、3 遍</strong>，总消耗是 <code>O(N²)</code> 级别的！</li>
+</ul>
+<blockquote>
+<p><strong>落地启示</strong>：在编写 <code>Toolkit</code> 工具函数时，<strong>千万不要把原始的几百行数据库记录或完整网页 HTML 原样塞进 <code>ToolResponse</code></strong>！一定要在工具内部先做字段裁剪、分页或摘要，并且开启 AgentScope 的上下文压缩（Memory Compression）/ 大结果卸载能力。</p>
+</blockquote>
+<h3 id="真相-2：为什么野生-ReAct-教程里的正则解析上线必崩？AgentScope-是怎么优雅收敛的？"><a href="#真相-2：为什么野生-ReAct-教程里的正则解析上线必崩？AgentScope-是怎么优雅收敛的？" class="headerlink" title="真相 2：为什么野生 ReAct 教程里的正则解析上线必崩？AgentScope 是怎么优雅收敛的？"></a>真相 2：为什么野生 ReAct 教程里的正则解析上线必崩？AgentScope 是怎么优雅收敛的？</h3><p>早期很多手写 ReAct 教程喜欢在 Prompt 里写：<em>“如果你准备回答用户，请严格输出 <code>Final Answer: xxx</code>”</em>，然后外层用正则表达式切分。一旦模型少打一个冒号，或者正文里刚好出现了 <code>Final Answer</code> 字样，解析器当场崩溃🤷。</p>
+<p>AgentScope 1.0 做了一个非常工程化的统一设计：</p>
+<ul>
+<li>它把大模型的一切动作统一收敛到原生 <strong>Tool Calling</strong> 机制上，内置了名为 <strong><code>generate_response</code></strong>（可通过 <code>finish_function_name</code> 配置）的结束工具与前置打印钩子（Hook）。</li>
+<li>更进一步，当你需要让 Agent 返回严格的业务 JSON（比如故障等级、根因服务名、建议操作列表）给下游微服务消费时，<strong>不需要写复杂的 JSON Prompt 祈祷模型别写错括号</strong>，直接在调用时传入 Pydantic 模型（Python <code>structured_model=FaultReport</code>）或 Schema（Java），框架会自动把 <code>generate_response</code> 的入参 Schema 替换成你的业务结构并做强类型校验，校验通过的数据干干净净存放在返回消息的 <code>response.metadata</code> 中！</li>
+</ul>
+<h3 id="真相-3：ChatFormatter-与-MultiAgentFormatter-混用，是新手头号隐形炸弹"><a href="#真相-3：ChatFormatter-与-MultiAgentFormatter-混用，是新手头号隐形炸弹" class="headerlink" title="真相 3：ChatFormatter 与 MultiAgentFormatter 混用，是新手头号隐形炸弹"></a>真相 3：<code>ChatFormatter</code> 与 <code>MultiAgentFormatter</code> 混用，是新手头号隐形炸弹</h3><p>单 Agent 调试时一切正常，一旦做「架构师 Agent + 编码 Agent + 测试 Agent」多智能体协同，很多人直接复用了初始化时的 <code>DashScopeChatFormatter</code> 或 <code>OpenAIChatFormatter</code>，结果模型瞬间“精神分裂”甚至报 <code>400 Bad Request</code> 错误。</p>
+<p><strong>原因在哪？</strong><br>标准大模型 API 的 <code>role</code> 只有 <code>system / user / assistant / tool</code> 四种。在单聊里，<code>assistant</code> 永远代表“我自己”；但在三个 Agent 群聊时，如果大家的发言都标成 <code>assistant</code>，当前 Agent 收到上下文时会误以为<strong>另外两个 Agent 说的话全都是自己刚才说的</strong>！同时很多厂商 API 严禁连续多条 <code>assistant</code> 消息交替出现。</p>
+<p>AgentScope 为此专门把 <code>Formatter</code> 拆成了两套继承树：</p>
+<ul>
+<li><strong>单智能体问答（User ↔ 1 个 Agent）</strong>：用 <code>XXXChatFormatter</code>（如 <code>DashScopeChatFormatter</code>）。</li>
+<li><strong>多智能体协作（多个 Agent 共享对话 / <code>MsgHub</code>）</strong>：<strong>必须换成 <code>XXXMultiAgentFormatter</code></strong>（如 <code>DashScopeMultiAgentFormatter</code>）！它会在底层利用 <code>Msg.name</code> 把多方历史发言智能折叠组装成带发言人前缀的结构化会话块，彻底解决角色错乱。</li>
+</ul>
+<h3 id="真相-4：工具不是塞得越多越强——超过-20-30-个工具必须上-Meta-Tool"><a href="#真相-4：工具不是塞得越多越强——超过-20-30-个工具必须上-Meta-Tool" class="headerlink" title="真相 4：工具不是塞得越多越强——超过 20~30 个工具必须上 Meta-Tool"></a>真相 4：工具不是塞得越多越强——超过 20~30 个工具必须上 <code>Meta-Tool</code></h3><p>很多团队接了几个 MCP Server 后，一股脑把 50 个工具全 <code>register</code> 进同一个 <code>ReActAgent</code>。结果发现：<strong>每次 <code>_reasoning</code> 光传 50 个工具的 JSON Schema 就要白烧 8,000+ Tokens，而且相似工具一多，模型选错工具的概率直线上升。</strong></p>
+<p>AgentScope 1.0 在 <code>Toolkit</code> 里内置了一套极其聪明的 <strong><code>Meta-Tool</code>（元工具动态挂载）</strong> 机制：</p>
+<ol>
+<li>你把 50 个工具按业务域分成若干个<strong>工具组（Tool Groups）</strong>，比如 <code>log_tools</code>、<code>db_tools</code>、<code>k8s_tools</code>，初始全部设为未激活（<code>active=False</code>），只暴露极短的一句话组说明。</li>
+<li>给 <code>ReActAgent</code> 开启元工具（底层注册了内置函数 <code>reset_equipped_tools</code>）。</li>
+<li>运行时，Agent 发现今天这题需要查 K8s，自己先调一次 <code>reset_equipped_tools(k8s_tools=True)</code> 动态把这组工具“挂载到手上”，用完再卸载——就像写代码按需 <code>import</code> 模块一样，上下文始终保持极致清爽！</li>
+</ol>
+<h3 id="真相-5：不仅有-Python，Java-团队可以直接上原生-AgentScope-Java-2-0"><a href="#真相-5：不仅有-Python，Java-团队可以直接上原生-AgentScope-Java-2-0" class="headerlink" title="真相 5：不仅有 Python，Java 团队可以直接上原生 AgentScope Java 2.0"></a>真相 5：不仅有 Python，Java 团队可以直接上原生 <code>AgentScope Java 2.0</code></h3><p>因为看我博客的不少是 Java 后端同学，这里特意提一句很多文章漏掉的事实：<strong>AgentScope 并不是只有 Python 版！</strong> 阿里同步维护了面向生产级微服务的 <strong>AgentScope Java（<code>java.agentscope.io</code>，基于 Java 17+ 与 Project Reactor 响应式流 <code>Mono/Flux</code>）</strong>，核心抽象与 Python 1.0 完全同源对齐：</p>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">手写循环</th>
+<th align="left">LangGraph</th>
+<th align="left">AgentScope Python 1.0</th>
+<th align="left">AgentScope Java 2.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>核心抽象</strong></td>
+<td align="left">原始 API 拼接</td>
+<td align="left">有向状态图 (Node/Edge)</td>
+<td align="left">模块化六大标准组件</td>
+<td align="left">同源组件 + Builder 模式</td>
+</tr>
+<tr>
+<td align="left"><strong>异步底座</strong></td>
+<td align="left">手写并发</td>
+<td align="left">Python <code>asyncio</code></td>
+<td align="left"><code>asyncio</code> + 并发工具调用</td>
+<td align="left"><strong>Reactor (<code>Mono</code>/<code>Flux</code>)</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>实时打断</strong></td>
+<td align="left">难处理残局</td>
+<td align="left">静态断点 <code>interrupt</code></td>
+<td align="left">原生 <code>interrupt()</code> 急停</td>
+<td align="left">响应式取消 + <code>HookEvent</code></td>
+</tr>
+<tr>
+<td align="left"><strong>工具减负</strong></td>
+<td align="left">无</td>
+<td align="left">需自行维护过滤</td>
+<td align="left">工具组 + <code>Meta-Tool</code></td>
+<td align="left"><code>@Tool</code> + 拦截器</td>
+</tr>
+<tr>
+<td align="left"><strong>生产进阶</strong></td>
+<td align="left">无</td>
+<td align="left">LangGraph Platform</td>
+<td align="left">Studio + 持久化 Session</td>
+<td align="left">内置 <strong><code>HarnessAgent</code></strong>（沙箱/持久化）</td>
+</tr>
+</tbody></table>
+<p>两边创建一个最简 <code>ReActAgent</code> 的代码几乎是一一对应的镜像关系：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 【Python 1.0 版】核心组装结构</span></span><br><span class="line">agent = ReActAgent(</span><br><span class="line">    name=<span class="string">&quot;OpsBot&quot;</span>,</span><br><span class="line">    sys_prompt=<span class="string">&quot;你是线上故障排查助手。&quot;</span>,</span><br><span class="line">    model=DashScopeChatModel(model_name=<span class="string">&quot;qwen-max&quot;</span>, api_key=os.environ[<span class="string">&quot;DASHSCOPE_API_KEY&quot;</span>]),</span><br><span class="line">    formatter=DashScopeChatFormatter(),</span><br><span class="line">    toolkit=toolkit,</span><br><span class="line">    memory=InMemoryMemory(),</span><br><span class="line">    max_iters=<span class="number">8</span>,</span><br><span class="line">)</span><br><span class="line">reply_msg = <span class="keyword">await</span> agent(Msg(name=<span class="string">&quot;user&quot;</span>, content=<span class="string">&quot;检查 order-service 状态&quot;</span>, role=<span class="string">&quot;user&quot;</span>))</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 【Java 2.0 版】核心组装结构（SpringBoot 微服务可直接无缝集成）</span></span><br><span class="line">ReActAgent agent = ReActAgent.builder()</span><br><span class="line">    .name(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">    .sysPrompt(<span class="string">&quot;你是线上故障排查助手。&quot;</span>)</span><br><span class="line">    .model(model)</span><br><span class="line">    .toolkit(toolkit)</span><br><span class="line">    .memory(<span class="keyword">new</span> InMemoryMemory())</span><br><span class="line">    .maxIters(<span class="number">8</span>)</span><br><span class="line">    .build();</span><br><span class="line">Msg replyMsg = agent.call(Msg.builder().name(<span class="string">&quot;user&quot;</span>).textContent(<span class="string">&quot;检查 order-service 状态&quot;</span>).build()).block();</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="五、全网最通俗易懂、权威知名的-ReAct-amp-AgentScope-资料严选对比"><a href="#五、全网最通俗易懂、权威知名的-ReAct-amp-AgentScope-资料严选对比" class="headerlink" title="五、全网最通俗易懂、权威知名的 ReAct &amp; AgentScope 资料严选对比"></a>五、全网最通俗易懂、权威知名的 ReAct &amp; AgentScope 资料严选对比</h1><p>为了省去大家在海量二手水文里大海捞针的时间，我把国内外讲 ReAct 和 AgentScope 最公认的资料拉出来做了横向对比，筛选标准只有一个：<strong>像 Abdul Bari 讲算法一样——直白、透彻、不故弄玄虚</strong>。强烈建议按下面 <strong>1 → 5 的顺序</strong>阅读：</p>
+<table>
+<thead>
+<tr>
+<th align="center">顺序</th>
+<th align="left">资料名称与直达链接</th>
+<th align="left">作者 / 出处</th>
+<th align="center">通俗度</th>
+<th align="left">为什么值得看（核心亮点）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>1</strong></td>
+<td align="left"><a target="_blank" rel="noopener" href="https://til.simonwillison.net/llms/python-react-pattern">A simple Python implementation of the ReAct pattern</a></td>
+<td align="left">Simon Willison（Django 联创）</td>
+<td align="center">⭐⭐⭐⭐⭐</td>
+<td align="left"><strong>全网最通俗的 ReAct 祛魅神作</strong>。不到 60 行纯 Python 手搓出完整 ReAct 循环，10 分钟让你看清底层到底是怎么拿字符串来回喂模型的。</td>
+</tr>
+<tr>
+<td align="center"><strong>2</strong></td>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.anthropic.com/engineering/building-effective-agents">Building Effective Agents</a></td>
+<td align="left">Anthropic 工程团队</td>
+<td align="center">⭐⭐⭐⭐⭐</td>
+<td align="left"><strong>工业界最清醒的避坑指南</strong>。一针见血地区分了固定编排的 <em>Workflow</em> 与自主循环的 <em>Agent</em>，告诉你什么时候<strong>不该</strong>滥用 ReAct。</td>
+</tr>
+<tr>
+<td align="center"><strong>3</strong></td>
+<td align="left"><a target="_blank" rel="noopener" href="https://doc.agentscope.io/">AgentScope 官方交互式教程（Python）</a> / <a target="_blank" rel="noopener" href="https://java.agentscope.io/">Java 官方文档</a></td>
+<td align="left">阿里通义实验室 AgentScope 团队</td>
+<td align="center">⭐⭐⭐⭐☆</td>
+<td align="left"><strong>一手权威拆解</strong>。按 <code>Msg</code> → <code>Model</code> → <code>Formatter</code> → <code>Toolkit</code> → <code>ReActAgent</code> 逐个积木块配最小可运行代码，极其清晰。</td>
+</tr>
+<tr>
+<td align="center"><strong>4</strong></td>
+<td align="left"><a target="_blank" rel="noopener" href="https://lilianweng.github.io/posts/2023-06-23-agent/">LLM Powered Autonomous Agents</a></td>
+<td align="left">Lilian Weng（OpenAI 前研究负责人）</td>
+<td align="center">⭐⭐⭐⭐☆</td>
+<td align="left"><strong>Agent 领域引用最高的全局知识地图</strong>。把 Planning（含 ReAct/Reflexion）、Memory、Tool Use 三大支柱讲成了一套完整体系。</td>
+</tr>
+<tr>
+<td align="center"><strong>5</strong></td>
+<td align="left"><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></td>
+<td align="left">Shunyu Yao 等（ICLR 2023 原论文）</td>
+<td align="center">⭐⭐⭐☆☆</td>
+<td align="left"><strong>开山原论文</strong>。前面 4 篇看完再翻开这篇论文里的 Figure 1 对比图（Reason Only vs Act Only vs ReAct），会有醍醐灌顶的感觉。</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="六、本篇小结与下一篇预告"><a href="#六、本篇小结与下一篇预告" class="headerlink" title="六、本篇小结与下一篇预告"></a>六、本篇小结与下一篇预告</h1><p>今天这一篇我们没有急着堆砌业务代码，而是先把 <strong>AgentScope ReAct</strong> 最核心的骨架立了起来：</p>
+<ol>
+<li><strong>看清本质</strong>：大模型只是小黑屋里的无状态 CPU，<strong>ReAct</strong> 是外层驱动 <code>(推理 → 行动 → 观察)</code> 多轮探路的状态机；</li>
+<li><strong>记住六大件</strong>：<code>Msg</code>（积木信封）、<code>Model</code>（CPU）、<code>Formatter</code>（方言驱动）、<code>Toolkit</code>（反射手脚）、<code>Memory</code>（调用栈）、<code>Hook</code>（AOP 切面）；</li>
+<li><strong>避开五大暗坑</strong>：警惕 <code>O(N²)</code> 上下文滚雪球、用 <code>generate_response</code> / <code>structured_model</code> 替代脆弱正则、严格区分 <code>ChatFormatter</code> 与 <code>MultiAgentFormatter</code>、工具多了开启 <code>Meta-Tool</code>、根据团队技术栈灵活选用 Python 1.0 或 Java 2.0。</li>
+</ol>
+<p>📌 <strong>下一篇预告 ——《AgentScope ReAct实践(2)-环境搭建、最小闭环实战与 Studio 可视化抓包》</strong>：<br>光在图上看推演还不够过瘾，下一篇我们将亲手写一个带真实业务工具的 <code>ReActAgent</code>，并启动官方神器 <strong><code>AgentScope Studio</code></strong>，在可视化面板里把每一轮 <code>_reasoning</code> 和 <code>_acting</code> 吐出的 <code>ThinkingBlock</code>、<code>ToolUseBlock</code>、<code>ToolResultBlock</code> 抓包出来逐行解剖！</p>
+</div><div class="article-licensing box"><div class="licensing-title"><p>AgentScope ReAct实践(1)-核心概念全景与底层循环拆解</p><p><a href="https://wonderomg.github.io/2026/12/06/AgentScope实践1-ReAct核心概念全景与底层循环拆解/">https://wonderomg.github.io/2026/12/06/AgentScope实践1-ReAct核心概念全景与底层循环拆解/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>wonderomg</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/agentscope/">agentscope</a><a class="link-muted mr-2" rel="tag" href="/tags/ReAct/">ReAct</a><a class="link-muted mr-2" rel="tag" href="/tags/AI-Agent/">AI Agent</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/03/16/Mac%E5%AE%89%E8%A3%85openclaw%E6%AD%A5%E9%AA%A4/"><span class="level-item">Mac安装openclaw步骤</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card"><div class="card-content"><h3 class="title is-5">评论</h3><div id="comment-container"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1.7.2/dist/gitalk.css"><script src="https://cdn.jsdelivr.net/npm/gitalk@1.7.2/dist/gitalk.min.js"></script><script>var gitalk = new Gitalk({
+            id: "ee6c95f0236f031369363015485fbb76",
+            repo: "wonderomg.github.io",
+            owner: "wonderomg",
+            clientID: "53d83c6b8b2f45aea215",
+            clientSecret: "2e735090498ca307b04c8eeb1acd551e74a9ee41",
+            admin: ["wonderomg"],
+            createIssueManually: false,
+            distractionFreeMode: false,
+            perPage: 20,
+            pagerDirection: "last",
+            
+            
+            enableHotKey: true,
+            
+        })
+        gitalk.render('comment-container')</script></div></div></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#一、3-分钟彻底祛魅：到底什么是-ReAct？"><span class="level-left"><span class="level-item">1</span><span class="level-item">一、3 分钟彻底祛魅：到底什么是 ReAct？</span></span></a></li><li><a class="level is-mobile" href="#二、AgentScope-ReAct-技术架构图与六大核心名词"><span class="level-left"><span class="level-item">2</span><span class="level-item">二、AgentScope ReAct 技术架构图与六大核心名词</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#6-Hook-与-Realtime-Steering（生命周期切面与实时方向盘）"><span class="level-left"><span class="level-item">2.1</span><span class="level-item">6. Hook 与 Realtime Steering（生命周期切面与实时方向盘）</span></span></a></li></ul></li><li><a class="level is-mobile" href="#三、像跟断点一样：把一次-ReAct-循环逐帧跑一遍（Dry-Run）"><span class="level-left"><span class="level-item">3</span><span class="level-item">三、像跟断点一样：把一次 ReAct 循环逐帧跑一遍（Dry Run）</span></span></a></li><li><a class="level is-mobile" href="#四、告诉你-5-件入门教程不会讲、但落地必踩的「隐藏真相」"><span class="level-left"><span class="level-item">4</span><span class="level-item">四、告诉你 5 件入门教程不会讲、但落地必踩的「隐藏真相」</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#真相-5：不仅有-Python，Java-团队可以直接上原生-AgentScope-Java-2-0"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">真相 5：不仅有 Python，Java 团队可以直接上原生 AgentScope Java 2.0</span></span></a></li></ul></li><li><a class="level is-mobile" href="#五、全网最通俗易懂、权威知名的-ReAct-amp-AgentScope-资料严选对比"><span class="level-left"><span class="level-item">5</span><span class="level-item">五、全网最通俗易懂、权威知名的 ReAct &amp; AgentScope 资料严选对比</span></span></a></li><li><a class="level is-mobile" href="#六、本篇小结与下一篇预告"><span class="level-left"><span class="level-item">6</span><span class="level-item">六、本篇小结与下一篇预告</span></span></a></li></ul></div></div><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a><p class="is-size-7"><span>&copy; 2026 wonderomg</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></p></div></div></div></div></footer></div><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-CN");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script src="/js/column.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1.7.2/dist/gitalk.css"><script src="https://cdn.jsdelivr.net/npm/gitalk@1.7.2/dist/gitalk.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script src="/js/pjax.js" defer></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script src="/js/insight.js" defer></script><script>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script></body></html>
