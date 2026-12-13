@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="tbg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#tbg2)"/>
+  <rect x="26" y="24" width="428" height="272" rx="14" fill="rgba(15,23,42,0.72)" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>
+
+  <rect x="46" y="44" width="150" height="26" rx="13" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.55)" stroke-width="1"/>
+  <text x="121" y="61" text-anchor="middle" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">JAVA 2.0 · 02</text>
+
+  <text x="46" y="114" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" font-weight="800">环境搭建与实战</text>
+  <text x="46" y="148" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">最小闭环 + Studio 抓包</text>
+
+  <!-- Mini trace bars -->
+  <rect x="46" y="176" width="388" height="24" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="58" y="192" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">ReActAgent.call() · Mono&lt;Msg&gt;</text>
+
+  <rect x="66" y="208" width="368" height="24" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="78" y="224" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">_reasoning → ToolUseBlock</text>
+
+  <rect x="86" y="240" width="348" height="24" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1"/>
+  <text x="98" y="256" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">_acting (@Tool) → ToolResultBlock</text>
+</svg>

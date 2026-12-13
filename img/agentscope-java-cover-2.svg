@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="52%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="accent2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg2)"/>
+  <rect width="1400" height="600" fill="url(#grid2)"/>
+
+  <!-- Right-side Studio Trace Window Mockup -->
+  <rect x="820" y="78" width="500" height="444" rx="16" fill="#0f172a" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
+  <!-- Window Header -->
+  <rect x="820" y="78" width="500" height="44" rx="16" fill="#1e293b"/>
+  <rect x="820" y="106" width="500" height="16" fill="#1e293b"/>
+  <circle cx="848" cy="100" r="6" fill="#ef4444"/>
+  <circle cx="868" cy="100" r="6" fill="#f59e0b"/>
+  <circle cx="888" cy="100" r="6" fill="#10b981"/>
+  <text x="916" y="105" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="600">AgentScope Studio · localhost:3000</text>
+
+  <!-- Trace Tree Bars -->
+  <text x="846" y="152" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">TRACE TREE · OpsBot (Java 2.0)</text>
+
+  <rect x="846" y="168" width="448" height="46" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="862" y="188" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">ReActAgent.call() · Mono&lt;Msg&gt;</text>
+  <text x="862" y="205" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">total: 1,420ms · 2 iters · 1,180 tokens</text>
+
+  <rect x="872" y="226" width="422" height="50" rx="8" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="888" y="247" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Iter 1 · _reasoning (qwen-plus)</text>
+  <rect x="888" y="255" width="108" height="15" rx="4" fill="#92400e"/>
+  <text x="942" y="266" text-anchor="middle" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">ThinkingBlock</text>
+  <rect x="1004" y="255" width="112" height="15" rx="4" fill="#1e3a8a"/>
+  <text x="1060" y="266" text-anchor="middle" fill="#bfdbfe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">ToolUseBlock</text>
+  <text x="1280" y="247" text-anchor="end" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">610ms</text>
+
+  <rect x="896" y="288" width="398" height="50" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="912" y="309" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Iter 1 · _acting (@Tool queryErrorLogs)</text>
+  <rect x="912" y="317" width="128" height="15" rx="4" fill="#065f46"/>
+  <text x="976" y="328" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">ToolResultBlock</text>
+  <text x="1280" y="309" text-anchor="end" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">185ms</text>
+
+  <rect x="872" y="350" width="422" height="50" rx="8" fill="rgba(168,85,247,0.14)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="888" y="371" fill="#f3e8ff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Iter 2 · _reasoning → Final Answer</text>
+  <rect x="888" y="379" width="90" height="15" rx="4" fill="#581c87"/>
+  <text x="933" y="390" text-anchor="middle" fill="#e9d5ff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">TextBlock</text>
+  <text x="1280" y="371" text-anchor="end" fill="#d8b4fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">625ms</text>
+
+  <!-- Bottom Maven Pill Bar -->
+  <rect x="846" y="424" width="448" height="76" rx="10" fill="#1e293b" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+  <text x="864" y="448" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">JAVA 2.0 MODULAR STACK</text>
+  <rect x="864" y="460" width="128" height="26" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="928" y="477" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">agentscope-core</text>
+  <rect x="1002" y="460" width="136" height="26" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1070" y="477" text-anchor="middle" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">model-dashscope</text>
+  <rect x="1148" y="460" width="130" height="26" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="1213" y="477" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">extensions-studio</text>
+
+  <!-- Left Title Block -->
+  <rect x="88" y="106" width="268" height="38" rx="19" fill="rgba(245,158,11,0.16)" stroke="rgba(245,158,11,0.55)" stroke-width="1.5"/>
+  <text x="222" y="131" text-anchor="middle" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15" font-weight="700">AGENTSCOPE JAVA 2.0</text>
+
+  <text x="88" y="232" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="54" font-weight="800">环境搭建与最小闭环</text>
+  <text x="88" y="306" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="40" font-weight="700">Java 2.0 实战 + Studio 抓包</text>
+
+  <rect x="88" y="344" width="160" height="4" rx="2" fill="url(#accent2)"/>
+  <text x="88" y="394" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22">Maven 模块化 · @Tool 注解 · Reactor 流式 · Studio 逐帧追踪</text>
+
+  <rect x="88" y="446" width="124" height="38" rx="8" fill="#d97706"/>
+  <text x="150" y="471" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700">第 02 篇</text>
+  <text x="230" y="471" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="17">JDK 17+ · Spring Boot · as_studio</text>
+</svg>
