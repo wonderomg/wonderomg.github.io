@@ -631,6 +631,9 @@
         document.documentElement.setAttribute('data-theme', theme);
         updateThemeToggleIcon(theme);
         syncGiscusTheme(theme);
+        if (window.icarusBgEffect && typeof window.icarusBgEffect.syncTheme === 'function') {
+            window.icarusBgEffect.syncTheme();
+        }
         if (persist) {
             try {
                 window.localStorage.setItem('icarus-theme', theme);

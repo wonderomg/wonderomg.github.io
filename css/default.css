@@ -10263,6 +10263,50 @@ body > .section,
 #pjax-container > .section {
   flex-grow: 1;
 }
+#bg-effect-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+html {
+  background-color: #f7f7f7;
+}
+body {
+  background-color: transparent;
+}
+html[data-bg-effect="evervault"] .card,
+html[data-bg-effect="letter"] .card,
+html[data-bg-effect="evervault"] .box,
+html[data-bg-effect="letter"] .box {
+  background-color: rgba(255,255,255,0.93);
+}
+html[data-bg-effect="evervault"] .navbar-main,
+html[data-bg-effect="letter"] .navbar-main {
+  background-color: rgba(255,255,255,0.92);
+}
+html[data-bg-effect="evervault"] .footer,
+html[data-bg-effect="letter"] .footer {
+  background-color: rgba(255,255,255,0.92);
+}
+html[data-theme="dark"][data-bg-effect="evervault"] .card,
+html[data-theme="dark"][data-bg-effect="letter"] .card,
+html[data-theme="dark"][data-bg-effect="evervault"] .box,
+html[data-theme="dark"][data-bg-effect="letter"] .box {
+  background-color: rgba(22,25,34,0.91);
+}
+html[data-theme="dark"][data-bg-effect="evervault"] .navbar-main,
+html[data-theme="dark"][data-bg-effect="letter"] .navbar-main {
+  background-color: rgba(22,25,34,0.92);
+}
+html[data-theme="dark"][data-bg-effect="evervault"] .footer,
+html[data-theme="dark"][data-bg-effect="letter"] .footer {
+  background-color: rgba(22,25,34,0.92);
+}
 #pjax-container {
   flex-grow: 1;
   display: flex;
@@ -12142,7 +12186,7 @@ html[data-theme="dark"] {
 /* Scrollbars */
 }
 html[data-theme="dark"] body {
-  background-color: #0f1117;
+  background-color: transparent;
   color: #d8dee9;
 }
 html[data-theme="dark"] a {
