@@ -618,7 +618,7 @@
                 {
                     giscus: {
                         setConfig: {
-                            theme: theme === 'dark' ? 'dark_dimmed' : 'light'
+                            theme: theme === 'dark' ? 'transparent_dark' : 'noborder_light'
                         }
                     }
                 },
