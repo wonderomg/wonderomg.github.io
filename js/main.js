@@ -611,9 +611,26 @@
         $btn.attr('title', label).attr('aria-label', label);
     }
 
+    function syncGiscusTheme(theme) {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+                {
+                    giscus: {
+                        setConfig: {
+                            theme: theme === 'dark' ? 'dark_dimmed' : 'light'
+                        }
+                    }
+                },
+                'https://giscus.app'
+            );
+        }
+    }
+
     function applyTheme(theme, persist) {
         document.documentElement.setAttribute('data-theme', theme);
         updateThemeToggleIcon(theme);
+        syncGiscusTheme(theme);
         if (persist) {
             try {
                 window.localStorage.setItem('icarus-theme', theme);
