@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="680" viewBox="0 0 1180 680">
+  <defs>
+    <linearGradient id="hdrF3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="680" rx="16" fill="#0b1120"/>
+  <rect x="0" y="0" width="1180" height="64" rx="16" fill="url(#hdrF3)"/>
+  <rect x="0" y="48" width="1180" height="16" fill="url(#hdrF3)"/>
+  <text x="34" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">为什么多 Agent 一群聊就乱？ChatFormatter vs MultiAgentFormatter 翻译对比</text>
+  <text x="1146" y="40" text-anchor="end" fill="#a5b4fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">MsgHub 广播上下文实景</text>
+
+  <!-- Top Box: Original MsgHub Memory (3 Agents talking) -->
+  <rect x="30" y="84" width="1120" height="148" rx="12" fill="#111827" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="50" y="112" fill="#a5b4fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700">场景：MsgHub 三人群聊（轮到 QAEngineer 发言前，他 Memory 里收到的原始 Msg 列表）</text>
+
+  <rect x="50" y="128" width="340" height="84" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="66" y="151" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">M0 · role: SYSTEM | name: "host"</text>
+  <text x="66" y="175" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">“评审 order-service 导出慢 SQL 修复方案”</text>
+  <text x="66" y="198" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">MsgHub announcement 初始广播</text>
+
+  <rect x="420" y="128" width="340" height="84" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="436" y="151" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">M1 · role: ASSISTANT | name: "Architect"</text>
+  <text x="436" y="175" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">“建议把同步导出改成 MQ 异步导出”</text>
+  <text x="436" y="198" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">架构师发言，自动广播给研发与测试</text>
+
+  <rect x="790" y="128" width="340" height="84" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="806" y="151" fill="#d8b4fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">M2 · role: ASSISTANT | name: "BackendDev"</text>
+  <text x="806" y="175" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">“同意，同时给 t_order 加联合索引”</text>
+  <text x="806" y="198" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">后端研发发言，自动广播给架构师与测试</text>
+
+  <!-- Split Arrows -->
+  <line x1="310" y1="232" x2="310" y2="274" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrRed)"/>
+  <line x1="870" y1="232" x2="870" y2="274" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrGrn)"/>
+
+  <!-- Bottom Left: WRONG (ChatFormatter) -->
+  <rect x="30" y="282" width="540" height="370" rx="12" fill="#111827" stroke="#ef4444" stroke-width="1.8"/>
+  <rect x="30" y="282" width="540" height="44" rx="12" fill="rgba(239,68,68,0.18)"/>
+  <rect x="30" y="314" width="540" height="12" fill="rgba(239,68,68,0.18)"/>
+  <text x="50" y="310" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">❌ 误用 DashScopeChatFormatter（单聊翻译官）</text>
+
+  <rect x="50" y="342" width="500" height="162" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="66" y="366" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">// 发往大模型 API 的实际 JSON messages：</text>
+  <text x="66" y="392" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{"role": "system",    "content": "你是测试工程师..."}</text>
+  <text x="66" y="418" fill="#fca5a5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{"role": "assistant", "content": "建议改成 MQ 异步..."}</text>
+  <text x="66" y="444" fill="#fca5a5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{"role": "assistant", "content": "同意，加联合索引..."}</text>
+  <text x="66" y="478" fill="#ef4444" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">↑ 连续两条 assistant！且 name 字段被直接丢弃！</text>
+
+  <rect x="50" y="520" width="500" height="114" rx="8" fill="rgba(239,68,68,0.10)" stroke="rgba(239,68,68,0.45)" stroke-width="1.2"/>
+  <text x="68" y="546" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700">两大灾难后果：</text>
+  <text x="68" y="574" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">1. 协议硬报错：DashScope / Anthropic 严禁连续 assistant</text>
+  <text x="86" y="596" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">或末尾非 user，直接抛出 HTTP 400 Bad Request！</text>
+  <text x="68" y="620" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">2. 身份分裂：测试以为架构师和研发的话全是自己说的。</text>
+
+  <!-- Bottom Right: RIGHT (MultiAgentFormatter) -->
+  <rect x="610" y="282" width="540" height="370" rx="12" fill="#111827" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="610" y="282" width="540" height="44" rx="12" fill="rgba(16,185,129,0.18)"/>
+  <rect x="610" y="314" width="540" height="12" fill="rgba(16,185,129,0.18)"/>
+  <text x="630" y="310" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">✅ 正确使用 DashScopeMultiAgentFormatter</text>
+
+  <rect x="630" y="342" width="500" height="186" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+  <text x="646" y="366" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">// 折叠后的标准 JSON messages（严格满足 API 规范）：</text>
+  <text x="646" y="391" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{"role": "system", "content": "你是测试工程师..."}</text>
+  <text x="646" y="416" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{"role": "user",   "content": "# Conversation History</text>
+  <text x="646" y="438" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  &lt;history&gt;</text>
+  <text x="646" y="460" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  Architect: 建议把同步导出改成 MQ 异步导出</text>
+  <text x="646" y="482" fill="#d8b4fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  BackendDev: 同意，同时给 t_order 加联合索引</text>
+  <text x="646" y="504" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  &lt;/history&gt;"}</text>
+
+  <rect x="630" y="542" width="500" height="92" rx="8" fill="rgba(16,185,129,0.11)" stroke="rgba(16,185,129,0.45)" stroke-width="1.2"/>
+  <text x="648" y="568" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700">核心收益：</text>
+  <text x="648" y="594" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">✓ 合并为单条 user 上下文，完美兼容通义/OpenAI/Claude</text>
+  <text x="648" y="618" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">✓ 保留每位发言者 name 前缀 + 单独保留工具调用序列！</text>
+</svg>

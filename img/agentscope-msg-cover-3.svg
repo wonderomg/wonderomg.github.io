@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f0a24"/>
+      <stop offset="52%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="accent3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="dots3" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,0.09)"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg3)"/>
+  <rect width="1400" height="600" fill="url(#dots3)"/>
+
+  <!-- Right-side Msg Envelope + MultiAgent Formatter Bridge Graphic -->
+  <rect x="820" y="76" width="504" height="448" rx="16" fill="rgba(15,23,42,0.88)" stroke="rgba(168,85,247,0.42)" stroke-width="1.5"/>
+
+  <text x="848" y="114" fill="#c084fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">MSG ENVELOPE · TYPED CONTENT BLOCKS</text>
+
+  <!-- Stacked Blocks -->
+  <rect x="848" y="132" width="214" height="54" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="864" y="155" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">TextBlock</text>
+  <text x="864" y="175" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">对话正文与最终回答</text>
+
+  <rect x="1080" y="132" width="216" height="54" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="1096" y="155" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">ThinkingBlock</text>
+  <text x="1096" y="175" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">推理模型思考链轨迹</text>
+
+  <rect x="848" y="198" width="214" height="54" rx="10" fill="rgba(168,85,247,0.15)" stroke="#a855f7" stroke-width="1.3"/>
+  <text x="864" y="221" fill="#f3e8ff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">ToolUseBlock</text>
+  <text x="864" y="241" fill="#d8b4fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">结构化工具调用指令</text>
+
+  <rect x="1080" y="198" width="216" height="54" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.3"/>
+  <text x="1096" y="221" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">Image / AudioBlock</text>
+  <text x="1096" y="241" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">URLSource / Base64Source</text>
+
+  <!-- Formatter Bridge Arrow -->
+  <line x1="1072" y1="262" x2="1072" y2="294" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="928" y="294" width="288" height="34" rx="17" fill="#4c1d95" stroke="#c084fc" stroke-width="1.3"/>
+  <text x="1072" y="316" text-anchor="middle" fill="#f5f3ff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">MultiAgentFormatter 方言翻译</text>
+
+  <!-- Folded <history> Output Card -->
+  <rect x="848" y="344" width="448" height="154" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="866" y="370" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">&lt;history&gt;  // MsgHub 多人对话折叠块</text>
+  <text x="866" y="396" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">Architect: 建议先给导出接口加异步队列</text>
+  <text x="866" y="422" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">BackendDev: 收到，同时补联合索引防扫表</text>
+  <text x="866" y="448" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">QAEngineer: 我来补充大并发导出压测用例</text>
+  <text x="866" y="476" fill="#34d399" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">&lt;/history&gt;  ✓ 零 400 报错 · 零身份错乱</text>
+
+  <!-- Left Title Block -->
+  <rect x="88" y="106" width="268" height="38" rx="19" fill="rgba(168,85,247,0.18)" stroke="rgba(192,132,252,0.55)" stroke-width="1.5"/>
+  <text x="222" y="131" text-anchor="middle" fill="#e9d5ff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15" font-weight="700">AGENTSCOPE JAVA 2.0</text>
+
+  <text x="88" y="230" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="52" font-weight="800">Msg 积木与 Formatter</text>
+  <text x="88" y="302" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="38" font-weight="700">为什么多 Agent 一群聊就乱？</text>
+
+  <rect x="88" y="340" width="168" height="4" rx="2" fill="url(#accent3)"/>
+  <text x="88" y="390" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="21">ContentBlock 多模态 · ChatFormatter vs MultiAgentFormatter · MsgHub</text>
+
+  <rect x="88" y="446" width="124" height="38" rx="8" fill="#7c3aed"/>
+  <text x="150" y="471" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700">第 03 篇</text>
+  <text x="230" y="471" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="17">Msg · Dialect · Multi-Agent Hub</text>
+</svg>
