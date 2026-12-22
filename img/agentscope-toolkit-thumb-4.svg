@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="tbg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05161a"/>
+      <stop offset="55%" stop-color="#0f2933"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#tbg4)"/>
+  <rect x="26" y="24" width="428" height="272" rx="14" fill="rgba(11,17,32,0.82)" stroke="rgba(52,211,153,0.36)" stroke-width="1.2"/>
+
+  <rect x="46" y="44" width="150" height="26" rx="13" fill="rgba(16,185,129,0.22)" stroke="rgba(52,211,153,0.58)" stroke-width="1"/>
+  <text x="121" y="61" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">JAVA 2.0 · 04</text>
+
+  <text x="46" y="112" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="27" font-weight="800">Toolkit 工程化实战</text>
+  <text x="46" y="144" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">@Tool · MCP 接入 · Meta-Tool</text>
+
+  <rect x="46" y="172" width="122" height="26" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1"/>
+  <text x="107" y="189" text-anchor="middle" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">@Tool + Context</text>
+
+  <rect x="178" y="172" width="122" height="26" rx="6" fill="rgba(6,182,212,0.16)" stroke="#06b6d4" stroke-width="1"/>
+  <text x="239" y="189" text-anchor="middle" fill="#cffafe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">MCP Client</text>
+
+  <rect x="310" y="172" width="124" height="26" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="372" y="189" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">Meta-Tool</text>
+
+  <rect x="46" y="212" width="388" height="58" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="60" y="234" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">reset_equipped_tools() 动态挂载</text>
+  <text x="60" y="256" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">解决 50+ 工具 Token 爆炸 · 隐式注入防 Prompt 越权</text>
+</svg>

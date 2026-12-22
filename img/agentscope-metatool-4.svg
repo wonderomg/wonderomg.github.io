@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640">
+  <defs>
+    <linearGradient id="hdrM4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrM4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="640" rx="16" fill="#0b1120"/>
+  <rect x="0" y="0" width="1180" height="64" rx="16" fill="url(#hdrM4)"/>
+  <rect x="0" y="48" width="1180" height="16" fill="url(#hdrM4)"/>
+  <text x="34" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">为什么 50 个工具不能一股脑全塞？全量挂载 vs Meta-Tool 按需动态挂载</text>
+  <text x="1146" y="40" text-anchor="end" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">Tool Bloat 治理对比</text>
+
+  <!-- Left Panel: Eager Loading (Tool Bloat Disaster) -->
+  <rect x="28" y="86" width="540" height="524" rx="12" fill="#111827" stroke="#ef4444" stroke-width="1.8"/>
+  <rect x="28" y="86" width="540" height="44" rx="12" fill="rgba(239,68,68,0.18)"/>
+  <rect x="28" y="118" width="540" height="12" fill="rgba(239,68,68,0.18)"/>
+  <text x="48" y="114" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">❌ 传统做法：50 个工具全量 register（工具爆炸）</text>
+
+  <!-- Huge Token Bar -->
+  <text x="48" y="158" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">每次 _reasoning 必带全量 Schema（用户还没问完就先烧）：</text>
+  <rect x="48" y="172" width="500" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="48" y="172" width="465" height="32" rx="8" fill="#dc2626"/>
+  <text x="280" y="193" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">~15,000 ~ 50,000+ Input Tokens / 每轮！</text>
+
+  <!-- Crowded Tool Boxes -->
+  <rect x="48" y="222" width="500" height="176" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="64" y="246" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">// 全部塞进单次 LLM tools[] 数组，模型眼花缭乱：</text>
+  <rect x="64" y="260" width="146" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="137" y="279" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">k8s_get_pods (12)</text>
+  <rect x="222" y="260" width="146" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="295" y="279" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">github_pr_* (15)</text>
+  <rect x="380" y="260" width="152" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="456" y="279" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">db_query_* (10)</text>
+
+  <rect x="64" y="302" width="146" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="137" y="321" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">jira_issue_* (9)</text>
+  <rect x="222" y="302" width="146" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="295" y="321" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">sls_log_* (8)</text>
+  <rect x="380" y="302" width="152" height="30" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1"/>
+  <text x="456" y="321" text-anchor="middle" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">redis_ops_* (6)</text>
+
+  <text x="64" y="360" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">问题：哪怕用户只是问“查下订单日志”，也把 52 个无关</text>
+  <text x="64" y="382" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">K8s / GitHub / Jira 工具 Schema 反复传 5 遍！</text>
+
+  <!-- 3 Pain Points -->
+  <rect x="48" y="416" width="500" height="174" rx="10" fill="rgba(239,68,68,0.09)" stroke="rgba(239,68,68,0.45)" stroke-width="1.2"/>
+  <text x="66" y="444" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700">三大生产灾难（Anthropic 实测痛点）：</text>
+  <text x="66" y="474" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">1. 账单暴涨：3~5 个 MCP Server 叠加即吃掉数万 Token</text>
+  <text x="66" y="504" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">2. 选错工具：相似名称增多导致模型注意力稀释（Context Rot）</text>
+  <text x="66" y="534" fill="#fecaca" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">3. 首字延迟拉高：超大 Prompt 预填充（Prefill）明显变慢</text>
+  <text x="66" y="568" fill="#f87171" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">→ 工程红线：单 Agent 活跃工具数尽量控制在 15~20 个以内</text>
+
+  <!-- Right Panel: AgentScope Meta-Tool Dynamic Mounting -->
+  <rect x="612" y="86" width="540" height="524" rx="12" fill="#111827" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="612" y="86" width="540" height="44" rx="12" fill="rgba(16,185,129,0.18)"/>
+  <rect x="612" y="118" width="540" height="12" fill="rgba(16,185,129,0.18)"/>
+  <text x="632" y="114" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">✅ AgentScope 方案：ToolGroup + Meta-Tool 按需挂载</text>
+
+  <!-- Slim Token Bar -->
+  <text x="632" y="158" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">首轮仅暴露 basic 组 + 1 个元工具（Schema 瘦身高达 85%）：</text>
+  <rect x="632" y="172" width="500" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="632" y="172" width="84" height="32" rx="8" fill="#10b981"/>
+  <text x="730" y="193" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">~600 ~ 1,500 Tokens（省电省钱！）</text>
+
+  <!-- 3-Step Flow -->
+  <rect x="632" y="222" width="500" height="92" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="648" y="246" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">Step 1 · 按域建组，默认全部休眠 (active = false)</text>
+  <text x="648" y="270" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">toolkit.createToolGroup("k8s_ops", "K8s Pod排查", false);</text>
+  <text x="648" y="294" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">toolkit.registerMetaTool(); // 注入 reset_equipped_tools</text>
+
+  <line x1="882" y1="314" x2="882" y2="338" stroke="#10b981" stroke-width="2" marker-end="url(#arrM4)"/>
+
+  <rect x="632" y="344" width="500" height="96" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="648" y="368" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">Step 2 · 模型自主决策“现用现挂”</text>
+  <text x="648" y="392" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">用户问：“帮我看下 order-service 的 K8s Pod 重启了吗？”</text>
+  <text x="648" y="418" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">LLM → reset_equipped_tools({ "k8s_ops": true })</text>
+
+  <line x1="882" y1="440" x2="882" y2="464" stroke="#10b981" stroke-width="2" marker-end="url(#arrM4)"/>
+
+  <rect x="632" y="470" width="500" height="120" rx="10" fill="rgba(16,185,129,0.11)" stroke="#10b981" stroke-width="1.4"/>
+  <text x="648" y="496" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">Step 3 · 下一轮仅激活 k8s_ops 工具，精准命中！</text>
+  <text x="648" y="522" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">• 此时模型手里只多了 4 个 K8s 工具，选型准确率大幅提升</text>
+  <text x="648" y="548" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">• 任务切到查库时，自动卸载 k8s_ops、换装 db_ops</text>
+  <text x="648" y="574" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5" font-weight="700">像写代码按需 import 模块一样，上下文始终极致清爽！</text>
+</svg>

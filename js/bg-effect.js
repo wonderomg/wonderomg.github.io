@@ -39,6 +39,8 @@
     let rafId = 0;
     let frameTick = 0;
     let resizeTimer = null;
+    let scrollingUntil = 0;
+    let scrollResumeTimer = null;
 
     // Shared mouse state
     let mouseX = -9999;
@@ -56,14 +58,20 @@
     let evAlpha = 0;
     let prevSpot = null;
 
-    // Letter Matrix state (indexed activeSet + offscreen base)
-    const LT_GAP = 30;
-    const LT_RADIUS = 135;
+    // Letter Matrix state (dense irregular scatter + classic magnetic morph + smooth water ripple)
+    const LT_GAP = 26;
+    const LT_JITTER = 7;
+    const LT_RADIUS = 140;
     let ltCols = 0;
     let ltRows = 0;
     let ltCells = [];
     let ltActive = new Set();
     let ltWaves = [];
+
+    function hash2d(r, c, seed) {
+        const n = Math.sin(r * 127.1 + c * 311.7 + seed * 74.7) * 43758.5453;
+        return n - Math.floor(n);
+    }
 
     function isDark() {
         return document.documentElement.getAttribute('data-theme') === 'dark';
@@ -163,18 +171,40 @@
         ltActive.clear();
         ltWaves = [];
 
+        const dark = isDark();
         offCtx.clearRect(0, 0, W, H);
-        offCtx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         offCtx.textAlign = 'center';
         offCtx.textBaseline = 'middle';
-        offCtx.fillStyle = isDark() ? 'rgba(148, 163, 184, 0.16)' : 'rgba(100, 116, 139, 0.18)';
 
         for (let r = 0; r < ltRows; r++) {
-            const y = r * LT_GAP + LT_GAP * 0.5;
             for (let c = 0; c < ltCols; c++) {
-                const x = c * LT_GAP + LT_GAP * 0.5;
-                const ch = LETTER_CHARS[(r * 7 + c * 3) % LETTER_CHARS.length];
-                ltCells[r * ltCols + c] = { x, y, ox: 0, oy: 0, glow: 0, ch, baseCh: ch };
+                const idx = r * ltCols + c;
+                // Organically drop ~6% of points to keep irregular scattered feel while staying rich & dense
+                if (hash2d(r, c, 1) < 0.06) {
+                    ltCells[idx] = null;
+                    continue;
+                }
+                const jx = (hash2d(r, c, 2) * 2 - 1) * LT_JITTER;
+                const jy = (hash2d(r, c, 3) * 2 - 1) * LT_JITTER;
+                const x = c * LT_GAP + LT_GAP * 0.5 + jx;
+                const y = r * LT_GAP + LT_GAP * 0.5 + jy;
+                const chIdx = Math.floor(hash2d(r, c, 4) * LETTER_CHARS.length);
+                const ch = LETTER_CHARS[chIdx];
+                const baseSize = 10 + hash2d(r, c, 5) * 2.2;
+                const baseAlpha = (dark ? 0.13 : 0.14) + hash2d(r, c, 6) * 0.08;
+
+                ltCells[idx] = {
+                    x, y,
+                    ox: 0, oy: 0,
+                    glow: 0,
+                    ch, baseCh: ch,
+                    baseSize,
+                    baseAlpha
+                };
+                offCtx.font = `500 ${baseSize.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+                offCtx.fillStyle = dark
+                    ? `rgba(148, 163, 184, ${baseAlpha.toFixed(3)})`
+                    : `rgba(100, 116, 139, ${baseAlpha.toFixed(3)})`;
                 offCtx.fillText(ch, x, y);
             }
         }
@@ -300,32 +330,37 @@
     }
 
     function activateLetterNeighbors(cx, cy, rad) {
-        const cMin = Math.max(0, Math.floor((cx - rad) / LT_GAP));
-        const cMax = Math.min(ltCols - 1, Math.ceil((cx + rad) / LT_GAP));
-        const rMin = Math.max(0, Math.floor((cy - rad) / LT_GAP));
-        const rMax = Math.min(ltRows - 1, Math.ceil((cy + rad) / LT_GAP));
+        const padded = rad + LT_JITTER + 12;
+        const cMin = Math.max(0, Math.floor((cx - padded) / LT_GAP));
+        const cMax = Math.min(ltCols - 1, Math.ceil((cx + padded) / LT_GAP));
+        const rMin = Math.max(0, Math.floor((cy - padded) / LT_GAP));
+        const rMax = Math.min(ltRows - 1, Math.ceil((cy + padded) / LT_GAP));
         for (let row = rMin; row <= rMax; row++) {
             for (let col = cMin; col <= cMax; col++) {
-                ltActive.add(row * ltCols + col);
+                const idx = row * ltCols + col;
+                if (ltCells[idx]) {
+                    ltActive.add(idx);
+                }
             }
         }
     }
 
-    function stepLetterMatrix() {
+    function stepLetterMatrix(now) {
         if (mouseActive) {
             activateLetterNeighbors(mouseX, mouseY, LT_RADIUS);
         }
         for (let i = ltWaves.length - 1; i >= 0; i--) {
             const w = ltWaves[i];
-            w.r += 7;
+            w.r += w.speed;
+            w.speed = Math.max(2.1, w.speed * 0.992);
             if (w.r > w.maxR) {
                 ltWaves.splice(i, 1);
             } else {
-                activateLetterNeighbors(w.x, w.y, w.r + 32);
+                activateLetterNeighbors(w.x, w.y, w.r + w.band);
             }
         }
 
-        // Single GPU copy of static base canvas
+        // Single GPU copy of static scattered base canvas
         ctx.clearRect(0, 0, W, H);
         ctx.drawImage(offCanvas, 0, 0, W, H);
 
@@ -337,12 +372,39 @@
         const bgColor = getBaseBgColor();
         const stillActive = [];
 
+        // Draw whisper-subtle water ripple rings (delicate accent behind gliding characters)
+        for (let wi = 0; wi < ltWaves.length; wi++) {
+            const w = ltWaves[wi];
+            const progress = w.r / w.maxR;
+            const ringAlpha = Math.pow(1 - progress, 1.8) * (dark ? 0.095 : 0.075);
+            if (ringAlpha > 0.004) {
+                ctx.beginPath();
+                ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+                ctx.strokeStyle = dark
+                    ? `rgba(56, 189, 248, ${ringAlpha.toFixed(3)})`
+                    : `rgba(37, 99, 235, ${ringAlpha.toFixed(3)})`;
+                ctx.lineWidth = 1.0 * (1 - progress * 0.4);
+                ctx.stroke();
+
+                if (w.r > 20) {
+                    ctx.beginPath();
+                    ctx.arc(w.x, w.y, w.r - 14, 0, Math.PI * 2);
+                    ctx.strokeStyle = dark
+                        ? `rgba(52, 211, 153, ${(ringAlpha * 0.4).toFixed(3)})`
+                        : `rgba(14, 165, 233, ${(ringAlpha * 0.35).toFixed(3)})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.stroke();
+                }
+            }
+        }
+
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
         ltActive.forEach(idx => {
             const cell = ltCells[idx];
             if (!cell) {
+                ltActive.delete(idx);
                 return;
             }
             let targetOx = 0;
@@ -373,14 +435,17 @@
                 const sw = ltWaves[wi];
                 const d = Math.hypot(cell.x - sw.x, cell.y - sw.y);
                 const diff = Math.abs(d - sw.r);
-                if (diff < 28) {
-                    const wk = 1 - diff / 28;
-                    targetGlow = Math.max(targetGlow, wk * 0.88);
+                if (diff < sw.band) {
+                    // Smooth cosine-squared crest for silky water ripple propagation
+                    const bell = Math.cos((diff / sw.band) * Math.PI * 0.5);
+                    const decay = Math.pow(1 - sw.r / sw.maxR, 1.25);
+                    const wk = bell * bell * decay;
+                    targetGlow = Math.max(targetGlow, wk * 0.92);
                     if (d > 1) {
-                        targetOx += ((cell.x - sw.x) / d) * wk * 10;
-                        targetOy += ((cell.y - sw.y) / d) * wk * 10;
+                        targetOx += ((cell.x - sw.x) / d) * wk * 13;
+                        targetOy += ((cell.y - sw.y) / d) * wk * 13;
                     }
-                    if (Math.random() < 0.3) {
+                    if (wk > 0.25 && Math.random() < 0.3) {
                         cell.ch = LETTER_CHARS[Math.floor(Math.random() * LETTER_CHARS.length)];
                     }
                 }
@@ -403,19 +468,20 @@
             stillActive.push(cell);
         });
 
-        // Erase resting glyphs for active cells, then draw them at their displaced glowing positions
+        // Erase resting glyphs cleanly (min spacing 26 - 14 = 12px)
         ctx.fillStyle = bgColor;
         for (let i = 0; i < stillActive.length; i++) {
             const c = stillActive[i];
-            ctx.fillRect(c.x - 9, c.y - 9, 18, 18);
+            ctx.fillRect(c.x - 6, c.y - 6, 12, 12);
         }
         for (let i = 0; i < stillActive.length; i++) {
             const c = stillActive[i];
-            const size = 11 + c.glow * 4.2;
+            const size = c.baseSize + c.glow * 3.8;
+            const alpha = c.baseAlpha + c.glow * (dark ? 0.78 : 0.68);
             ctx.font = (c.glow > 0.3 ? '700 ' : '500 ') + size.toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
             ctx.fillStyle = dark
-                ? `rgba(56, 189, 248, ${(0.22 + c.glow * 0.76).toFixed(3)})`
-                : `rgba(37, 99, 235, ${(0.22 + c.glow * 0.68).toFixed(3)})`;
+                ? `rgba(56, 189, 248, ${Math.min(0.95, alpha).toFixed(3)})`
+                : `rgba(37, 99, 235, ${Math.min(0.88, alpha).toFixed(3)})`;
             ctx.fillText(c.ch, c.x + c.ox, c.y + c.oy);
         }
 
@@ -424,7 +490,7 @@
 
     function tick(now) {
         rafId = 0;
-        if (mode === 'off' || document.hidden) {
+        if (mode === 'off' || document.hidden || now < scrollingUntil) {
             return;
         }
         frameTick++;
@@ -432,7 +498,7 @@
         if (mode === 'evervault') {
             keepRunning = stepEvervault(now);
         } else if (mode === 'letter') {
-            keepRunning = stepLetterMatrix();
+            keepRunning = stepLetterMatrix(now);
         }
         if (keepRunning) {
             rafId = window.requestAnimationFrame(tick);
@@ -471,14 +537,32 @@
     }
 
     function bindEvents() {
+        window.addEventListener('scroll', function() {
+            if (mode === 'off') {
+                return;
+            }
+            scrollingUntil = performance.now() + 160;
+            stopLoop();
+            if (scrollResumeTimer) {
+                clearTimeout(scrollResumeTimer);
+            }
+            scrollResumeTimer = setTimeout(function() {
+                scrollResumeTimer = null;
+                if (mode !== 'off' && !document.hidden && (evAlpha > 0 || ltActive.size > 0 || ltWaves.length > 0)) {
+                    startLoop();
+                }
+            }, 175);
+        }, { passive: true });
+
         window.addEventListener('mousemove', function(e) {
-            if (mode === 'off' || document.hidden) {
+            const now = performance.now();
+            if (mode === 'off' || document.hidden || now < scrollingUntil) {
                 return;
             }
             mouseX = e.clientX;
             mouseY = e.clientY;
             mouseActive = true;
-            lastMoveTime = performance.now();
+            lastMoveTime = now;
             startLoop();
         }, { passive: true });
 
@@ -499,7 +583,7 @@
             if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, .lg-outer')) {
                 return;
             }
-            ltWaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 230 });
+            ltWaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 280, speed: 3.8, band: 76 });
             startLoop();
         }, { passive: true });
 

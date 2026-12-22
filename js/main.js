@@ -492,12 +492,6 @@
             $('.justified-gallery').justifiedGallery();
         }
 
-        if (typeof moment === 'function') {
-            $('.article-meta time').each(function() {
-                $(this).text(moment($(this).attr('datetime')).fromNow());
-            });
-        }
-
         $('.article > .content > table').each(function() {
             if ($(this).width() > $(this).parent().width()) {
                 $(this).wrap('<div class="table-overflow"></div>');
@@ -591,7 +585,487 @@
             $mask.off('click').on('click', toggleToc);
             $('.navbar-main .catalogue').off('click').on('click', toggleToc);
         }
+
+        initHoloProfile();
+        initAboutTerminal();
     };
+
+    function initHoloProfile() {
+        if (window.__icarusSnakeCleanup) {
+            window.__icarusSnakeCleanup();
+            window.__icarusSnakeCleanup = null;
+        }
+        const $widget = $('.widget-holo-profile');
+        if (!$widget.length) {
+            return;
+        }
+
+        const isTouchOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        const $wrap = $widget.find('.holo-pass-wrap');
+        const $card = $widget.find('.holo-pass-card');
+        const $flipper = $widget.find('.holo-pass-flipper');
+        const $glare = $widget.find('.holo-pass-glare');
+
+        // 1. 3D Holographic Tilt & Dynamic Glare (zero rAF, pure mousemove)
+        if (!isTouchOnly && $wrap.length && $card.length) {
+            $wrap.off('mousemove.holo mouseleave.holo')
+                .on('mousemove.holo', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const px = (e.clientX - rect.left) / rect.width;
+                    const py = (e.clientY - rect.top) / rect.height;
+                    const rx = ((0.5 - py) * 24).toFixed(2);
+                    const ry = ((px - 0.5) * 24).toFixed(2);
+                    $card.css('transform', 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(1.03)');
+                    $glare.css({
+                        opacity: 1,
+                        background: 'radial-gradient(circle at ' + (px * 100).toFixed(1) + '% ' + (py * 100).toFixed(1) + '%, rgba(255,255,255,0.34), rgba(56,189,248,0.14) 36%, transparent 66%)'
+                    });
+                })
+                .on('mouseleave.holo', function() {
+                    $card.css('transform', 'rotateX(0deg) rotateY(0deg) scale(1)');
+                    $glare.css('opacity', 0);
+                });
+        }
+
+        // 1b. Click or keyboard flip between Front Pass and Back Tech Radar
+        if ($wrap.length && $flipper.length) {
+            $wrap.off('click.holoFlip keydown.holoFlip')
+                .on('click.holoFlip', function() {
+                    $flipper.toggleClass('is-flipped');
+                })
+                .on('keydown.holoFlip', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        $flipper.toggleClass('is-flipped');
+                    }
+                });
+        }
+
+        // 2. Interactive Terminal Commands (clickable chips + real keyboard input)
+        const $input = $widget.find('.holo-term-input');
+        const $output = $widget.find('.holo-term-output');
+        const $chips = $widget.find('.holo-cmd-chip');
+        if (!$output.length) {
+            return;
+        }
+
+        const author = $widget.attr('data-author') || 'WONDEROMG';
+        const role = $widget.attr('data-title') || 'Developer';
+        const loc = $widget.attr('data-location') || 'Earth';
+        const posts = $widget.attr('data-posts') || '0';
+        const cats = $widget.attr('data-categories') || '0';
+        const tags = $widget.attr('data-tags') || '0';
+        const gh = $widget.attr('data-github') || 'https://github.com/wonderomg';
+
+        let coffeeCount = 0;
+        try {
+            coffeeCount = parseInt(window.localStorage.getItem('icarus-coffee-count') || '0', 10) || 0;
+        } catch (e) {
+            coffeeCount = 0;
+        }
+
+        const COMMANDS = {
+            whoami: function() {
+                return author + ' · ' + role + '\n📍 ' + loc + ' · 专注工程落地与 Agent 架构';
+            },
+            stack: function() {
+                return '▸ Java 17+ / Spring Boot / Reactor\n▸ AgentScope / ReAct / MCP\n▸ ES / MongoDB / SkyWalking';
+            },
+            stats: function() {
+                return '📝 文章 ' + posts + ' 篇  |  🗂 分类 ' + cats + ' 个\n🏷 标签 ' + tags + ' 个  |  ⚡ 持续更新中';
+            },
+            coffee: function() {
+                coffeeCount += 1;
+                try {
+                    window.localStorage.setItem('icarus-coffee-count', String(coffeeCount));
+                } catch (e) {
+                    // ignore
+                }
+                return '☕ 已为 ' + author + ' 续杯美式 (累计 ' + coffeeCount + ' 杯)\n搬砖能量已充满 100% 🚀';
+            },
+            github: function() {
+                return '🔗 ' + gh + '\n欢迎 Star & 留言交流~';
+            },
+            clear: function() {
+                return '';
+            },
+            help: function() {
+                return '可用命令：whoami / stack / stats\ncoffee / github / clear（可点下方或直接输入回车）';
+            }
+        };
+
+        let typeTimer = null;
+        function runTerminalCommand(rawCmd, animate) {
+            const cmd = (rawCmd || '').trim().toLowerCase();
+            if (typeTimer) {
+                clearInterval(typeTimer);
+                typeTimer = null;
+            }
+            $input.val(cmd);
+            $chips.removeClass('is-active');
+            $chips.filter('[data-cmd="' + cmd + '"]').addClass('is-active');
+
+            if (!cmd) {
+                $output.text('');
+                return;
+            }
+            const handler = COMMANDS[cmd];
+            const text = handler
+                ? handler()
+                : 'zsh: command not found: ' + cmd + '\n输入 help 查看支持的命令';
+
+            if (!animate || !text) {
+                $output.text(text);
+                return;
+            }
+            let idx = 0;
+            $output.text('');
+            typeTimer = setInterval(function() {
+                idx += 2;
+                $output.text(text.slice(0, idx));
+                if (idx >= text.length) {
+                    clearInterval(typeTimer);
+                    typeTimer = null;
+                }
+            }, 16);
+        }
+
+        $chips.off('click.holoTerm').on('click.holoTerm', function() {
+            runTerminalCommand($(this).attr('data-cmd'), true);
+        });
+
+        $input.off('keydown.holoTerm').on('keydown.holoTerm', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                runTerminalCommand($(this).val(), true);
+            }
+        });
+
+        // Initial clean render (no flicker, instant display on load)
+        runTerminalCommand('whoami', false);
+        initHoloSnake();
+    }
+
+    function initHoloSnake() {
+        if (window.__icarusSnakeCleanup) {
+            window.__icarusSnakeCleanup();
+            window.__icarusSnakeCleanup = null;
+        }
+        const canvas = document.getElementById('holo-snake-canvas');
+        if (!canvas || !canvas.getContext) {
+            return;
+        }
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('holo-snake-score');
+        const cols = 22;
+        const rows = 5;
+        const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'];
+
+        let W = 0;
+        let H = 0;
+        let grid = [];
+        let snake = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+        let eaten = 0;
+        let timerId = null;
+        let inView = true;
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            W = rect.width || 256;
+            H = rect.height || 68;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function seedGrid() {
+            grid = Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) =>
+                    (Math.sin(r * 13.7 + c * 29.3 + Math.random() * 6) > 0.12
+                        ? 1 + Math.floor(Math.random() * 4)
+                        : 0)
+                )
+            );
+        }
+
+        function findNearestFood(head) {
+            let best = null;
+            let bestD = 9999;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (grid[r][c] > 0) {
+                        const d = Math.abs(c - head.x) + Math.abs(r - head.y);
+                        if (d < bestD) {
+                            bestD = d;
+                            best = { x: c, y: r };
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        function drawRect(x, y, w, h, radius) {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(x, y, w, h, radius);
+            } else {
+                ctx.rect(x, y, w, h);
+            }
+            ctx.fill();
+        }
+
+        function step() {
+            if (document.hidden || !inView) {
+                return;
+            }
+            const head = snake[0];
+            let target = findNearestFood(head);
+            if (!target) {
+                seedGrid();
+                target = findNearestFood(head);
+            }
+            let nx = head.x;
+            let ny = head.y;
+            if (target) {
+                if (nx < target.x) nx++;
+                else if (nx > target.x) nx--;
+                else if (ny < target.y) ny++;
+                else if (ny > target.y) ny--;
+            }
+            if (grid[ny] && grid[ny][nx] > 0) {
+                grid[ny][nx] = 0;
+                eaten++;
+                if (scoreEl) {
+                    scoreEl.textContent = 'Eaten: ' + eaten;
+                }
+            }
+            snake.unshift({ x: nx, y: ny });
+            if (snake.length > 6) {
+                snake.pop();
+            }
+
+            const cellW = W / cols;
+            const cellH = H / rows;
+            const pad = 1.6;
+
+            ctx.fillStyle = '#0d1117';
+            ctx.fillRect(0, 0, W, H);
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    ctx.fillStyle = palette[grid[r][c]];
+                    drawRect(c * cellW + pad, r * cellH + pad, cellW - pad * 2, cellH - pad * 2, 2.5);
+                }
+            }
+            for (let i = 0; i < snake.length; i++) {
+                const seg = snake[i];
+                ctx.fillStyle = i === 0 ? '#a855f7' : 'rgba(168, 85, 247, ' + (0.88 - i * 0.12).toFixed(2) + ')';
+                drawRect(seg.x * cellW + pad, seg.y * cellH + pad, cellW - pad * 2, cellH - pad * 2, i === 0 ? 3.5 : 2.5);
+            }
+        }
+
+        const onClick = function() {
+            seedGrid();
+            step();
+        };
+        canvas.addEventListener('click', onClick);
+
+        let observer = null;
+        if (typeof IntersectionObserver === 'function') {
+            observer = new IntersectionObserver(entries => {
+                inView = entries.some(entry => entry.isIntersecting);
+            }, { threshold: 0.05 });
+            observer.observe(canvas);
+        }
+
+        resizeCanvas();
+        seedGrid();
+        step();
+        timerId = window.setInterval(step, 175);
+
+        window.__icarusSnakeCleanup = function() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+            if (observer) {
+                observer.disconnect();
+                observer = null;
+            }
+            canvas.removeEventListener('click', onClick);
+        };
+    }
+
+    function initAboutTerminal() {
+        const $shell = $('#about-terminal');
+        if (!$shell.length) {
+            return;
+        }
+
+        const $screen = $('#about-term-screen');
+        const $history = $('#about-term-history');
+        const $input = $('#about-term-input');
+        const $btns = $shell.find('.about-cmd-btn');
+
+        const cmdHistory = ['neofetch'];
+        let historyIdx = cmdHistory.length;
+
+        const NEOFETCH_TEXT = [
+            '  __        _____  _   _ ____  _____ ____   ___  __  __  ____',
+            '  \\ \\      / / _ \\| \\ | |  _ \\| ____|  _ \\ / _ \\|  \\/  |/ ___|',
+            '   \\ \\ /\\ / / | | |  \\| | | | |  _| | |_) | | | | |\\/| | |  _',
+            '    \\ V  V /| |_| | |\\  | |_| | |___|  _ <| |_| | |  | | |_| |',
+            '     \\_/\\_/  \\___/|_| \\_|____/|_____|_| \\_\\\\___/|_|  |_|\\____|',
+            '',
+            '  OS      : Middle-Earth OS (Canton Edition)',
+            '  Role    : 非典型码农 · C++ / Java / AI Agent',
+            '  Motto   : Less is More.',
+            '  Status  : 泛学 ing · 持续折腾新技术'
+        ].join('\n');
+
+        const FILES = {
+            'about.md': '非典型码农，喜好科技资讯，爱装机。航拍、全景制图萌新。\n坐标：中土世界 · Canton。\n\nPS：没事的时候多看书准没错，学习新技术，多运动锻炼。',
+            'traits.txt': '已点属性：\n  [✓] 三流段子手，机评二十年\n  [✓] C++ / Java 程序猿\n  [✓] Less is More.\n  [✓] 泛学 ing\n  […] 待续\n  […] 嗯',
+            'stack.yml': 'languages: [Java 17+, C++, SQL, Shell]\nframeworks: [Spring Boot, Project Reactor, AgentScope Java 2.0]\ninfrastructure: [Elasticsearch, MongoDB, ZooKeeper, SkyWalking, CAT]',
+            'motto.txt': '「Less is More.」\n没事的时候多看书准没错，学习新技术，多运动锻炼。'
+        };
+
+        const COMMANDS = {
+            neofetch: () => ({ text: NEOFETCH_TEXT }),
+            whoami: () => ({ text: 'wonderomg — 非典型码农 / Brick Mover\n坐标：中土世界 · Canton.' }),
+            bio: () => ({ text: FILES['about.md'] }),
+            traits: () => ({ text: FILES['traits.txt'] }),
+            stack: () => ({ text: FILES['stack.yml'], cls: 'is-accent' }),
+            hobbies: () => ({
+                text: '🔧 科技资讯控 & DIY 装机爱好者\n🛸 航拍、全景制图萌新\n🎙️ 三流段子手，机评二十年\n🏃 闲暇多看书、学新技术、多运动锻炼'
+            }),
+            motto: () => ({ text: FILES['motto.txt'], cls: 'is-accent' }),
+            contact: () => ({ text: 'GitHub : https://github.com/wonderomg\nBlog   : https://wonderomg.github.io\n评论区 : 文章底部可直接通过 GitHub Discussions 交流' }),
+            ls: () => ({ text: Object.keys(FILES).join('    '), cls: 'is-accent' }),
+            help: () => ({
+                text: [
+                    '可用命令列表：',
+                    '  neofetch      显示系统与个人名片信息',
+                    '  bio           查看完整个人简介',
+                    '  traits        查看已点亮的属性点',
+                    '  stack         查看常用技术栈',
+                    '  hobbies       查看折腾爱好与日常',
+                    '  motto         查看个人信条与 PS',
+                    '  contact       查看 GitHub 与联系方式',
+                    '  ls / cat <f>  查看虚拟目录文件（如 cat about.md）',
+                    '  clear         清空屏幕'
+                ].join('\n')
+            })
+        };
+
+        const ALL_CMD_NAMES = Object.keys(COMMANDS).concat(['cat', 'clear']);
+
+        function appendEntry(rawCmd, result) {
+            const $entry = $('<div class="about-term-entry"></div>');
+            const $cmdLine = $('<div class="about-term-cmd"></div>');
+            $cmdLine.html('<span class="ps-user">wonderomg</span><span class="ps-sep">@</span><span class="ps-host">canton</span>:<span class="ps-path">~/about</span>$ ');
+            $cmdLine.append(document.createTextNode(rawCmd));
+            const $pre = $('<pre class="about-term-pre"></pre>');
+            if (result.cls) {
+                $pre.addClass(result.cls);
+            }
+            $pre.text(result.text);
+            $entry.append($cmdLine).append($pre);
+            $history.append($entry);
+            if ($screen[0]) {
+                $screen[0].scrollTop = $screen[0].scrollHeight;
+            }
+        }
+
+        function execute(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) {
+                return;
+            }
+            cmdHistory.push(trimmed);
+            historyIdx = cmdHistory.length;
+
+            const parts = trimmed.split(/\s+/);
+            const cmd = parts[0].toLowerCase();
+            const arg = parts.slice(1).join(' ');
+
+            if (cmd === 'clear') {
+                $history.empty();
+                return;
+            }
+            if (cmd === 'cat') {
+                if (!arg) {
+                    appendEntry(trimmed, { text: '用法: cat <filename>  （先输入 ls 查看文件名）', cls: 'is-warn' });
+                } else if (Object.prototype.hasOwnProperty.call(FILES, arg)) {
+                    appendEntry(trimmed, { text: FILES[arg] });
+                } else {
+                    appendEntry(trimmed, { text: 'cat: ' + arg + ': No such file or directory', cls: 'is-warn' });
+                }
+                return;
+            }
+            if (Object.prototype.hasOwnProperty.call(COMMANDS, cmd)) {
+                appendEntry(trimmed, COMMANDS[cmd]());
+                return;
+            }
+            appendEntry(trimmed, {
+                text: 'zsh: command not found: ' + cmd + '\n输入 help 查看全部可用命令。',
+                cls: 'is-warn'
+            });
+        }
+
+        $btns.off('click.aboutTerm').on('click.aboutTerm', function() {
+            const cmd = $(this).attr('data-cmd');
+            execute(cmd);
+            $input.val('').focus();
+        });
+
+        $screen.off('click.aboutTerm').on('click.aboutTerm', function() {
+            const sel = window.getSelection ? window.getSelection().toString() : '';
+            if (!sel) {
+                $input.focus();
+            }
+        });
+
+        $input.off('keydown.aboutTerm').on('keydown.aboutTerm', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = $input.val();
+                $input.val('');
+                execute(val);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIdx > 0) {
+                    historyIdx -= 1;
+                    $input.val(cmdHistory[historyIdx]);
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIdx < cmdHistory.length - 1) {
+                    historyIdx += 1;
+                    $input.val(cmdHistory[historyIdx]);
+                } else {
+                    historyIdx = cmdHistory.length;
+                    $input.val('');
+                }
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                const val = $input.val().trim().toLowerCase();
+                if (!val) return;
+                const match = ALL_CMD_NAMES.find(name => name.startsWith(val));
+                if (match) {
+                    $input.val(match);
+                }
+            }
+        });
+
+        // Pre-populate bio + traits once on fresh load so visitors immediately see the story
+        if (!$history.attr('data-booted')) {
+            $history.attr('data-booted', '1');
+            appendEntry('bio', COMMANDS.bio());
+            appendEntry('traits', COMMANDS.traits());
+        }
+    }
 
     function adjustNavbar() {
         const navbarWidth = $('.navbar-main .navbar-start').outerWidth() + $('.navbar-main .navbar-end').outerWidth();
