@@ -11055,13 +11055,12 @@ article.article .article-tags {
 article.article .article-footer-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 3rem;
   margin-top: 0.75rem;
 }
 article.article .article-footer-bar .article-publish-date {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
