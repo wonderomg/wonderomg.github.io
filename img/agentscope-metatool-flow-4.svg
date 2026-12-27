@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640">
+  <defs>
+    <linearGradient id="hdrM4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrM4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="640" rx="16" fill="#0b1120"/>
+  <rect x="0" y="0" width="1180" height="64" rx="16" fill="url(#hdrM4)"/>
+  <rect x="0" y="48" width="1180" height="16" fill="url(#hdrM4)"/>
+  <text x="34" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">工具爆炸救星：ToolGroup + Meta-Tool (reset_equipped_tools) 按需挂载推演</text>
+  <text x="1146" y="40" text-anchor="end" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">Schema Token 瘦身对比</text>
+
+  <!-- Top Bad Pattern Card -->
+  <rect x="30" y="84" width="1120" height="118" rx="12" fill="rgba(239,68,68,0.1)" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="50" y="114" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">❌ 传统平铺注册：50 个本地工具 + MCP 工具全塞进同一个 ReActAgent</text>
+  <text x="50" y="144" fill="#fecaca" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">每轮 _reasoning 都要全量携带 50 份 JSON Schema ≈ 8,500 Tokens（即使今天只查 1 个慢 SQL！）</text>
+  <text x="50" y="176" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">后果：① 5 轮循环光工具定义就白烧 42,500 Tokens；② 相似工具名太多，模型选错工具概率直线飙升。</text>
+
+  <!-- Bottom Good Pattern Container -->
+  <rect x="30" y="222" width="1120" height="390" rx="12" fill="#111827" stroke="#10b981" stroke-width="1.6"/>
+  <text x="50" y="254" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="700">✅ AgentScope Java 2.0 方案：按业务域建 ToolGroup + registerMetaTool() 动态热插拔</text>
+
+  <!-- Step 1 -->
+  <rect x="50" y="276" width="320" height="270" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+  <rect x="66" y="290" width="94" height="24" rx="12" fill="#0284c7"/>
+  <text x="113" y="306" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">STEP 1</text>
+  <text x="172" y="307" fill="#e0f2fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700">初始轻装上阵</text>
+
+  <text x="66" y="340" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">模型仅看到极简工具面：</text>
+  <rect x="66" y="354" width="288" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="78" y="374" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">basic 组（常驻）：核心基础工具</text>
+  <text x="78" y="391" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">reset_equipped_tools（元工具）</text>
+
+  <text x="66" y="424" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">休眠组（仅暴露一句话描述）：</text>
+  <text x="66" y="446" fill="#64748b" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• db_ops (false) · 12 tools</text>
+  <text x="66" y="466" fill="#64748b" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• k8s_mcp (false) · 18 tools</text>
+  <text x="66" y="486" fill="#64748b" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• log_ops (false) · 15 tools</text>
+
+  <rect x="66" y="504" width="288" height="28" rx="6" fill="rgba(56,189,248,0.16)"/>
+  <text x="210" y="523" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">Schema 开销：~480 Tokens</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="370" y1="410" x2="404" y2="410" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrM4)"/>
+
+  <!-- Step 2 -->
+  <rect x="412" y="276" width="356" height="270" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="428" y="290" width="94" height="24" rx="12" fill="#d97706"/>
+  <text x="475" y="306" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">STEP 2</text>
+  <text x="534" y="307" fill="#fef3c7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700">Agent 自主按需挂载</text>
+
+  <text x="428" y="340" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">用户问：“查 order_db 慢 SQL”</text>
+  <text x="428" y="364" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">模型主动发出元工具调用：</text>
+
+  <rect x="428" y="378" width="324" height="106" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="442" y="402" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">name: "reset_equipped_tools"</text>
+  <text x="442" y="424" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">input: {</text>
+  <text x="442" y="444" fill="#34d399" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  "db_ops":  true,   // 激活</text>
+  <text x="442" y="464" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  "k8s_mcp": false   // 保持休眠</text>
+  <text x="442" y="478" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">}</text>
+
+  <rect x="428" y="504" width="324" height="28" rx="6" fill="rgba(245,158,11,0.16)"/>
+  <text x="590" y="523" text-anchor="middle" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700">状态覆写：仅激活声明为 true 的分组</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="768" y1="410" x2="802" y2="410" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrM4)"/>
+
+  <!-- Step 3 -->
+  <rect x="810" y="276" width="320" height="270" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.4"/>
+  <rect x="826" y="290" width="94" height="24" rx="12" fill="#059669"/>
+  <text x="873" y="306" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">STEP 3</text>
+  <text x="932" y="307" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700">精准执行 + 省 80%</text>
+
+  <text x="826" y="340" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">下一轮 _reasoning 自动注入：</text>
+  <rect x="826" y="356" width="288" height="84" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="840" y="380" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">✓ basic 组（常驻不可关）</text>
+  <text x="840" y="404" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">✓ db_ops 组（已挂载 12 工具）</text>
+  <text x="840" y="428" fill="#64748b" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">✗ k8s_mcp / log_ops 零占用</text>
+
+  <text x="826" y="468" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">若后续发现需要查 K8s Pod，</text>
+  <text x="826" y="490" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">再热切换为 k8s_mcp 即可！</text>
+
+  <rect x="826" y="504" width="288" height="28" rx="6" fill="rgba(16,185,129,0.2)"/>
+  <text x="970" y="523" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">Schema 开销：~1,600 Tokens (-81%)</text>
+
+  <!-- Bottom Footnote -->
+  <text x="590" y="586" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">提示：也支持后端代码主动按用户角色/业务阶段调用 toolkit.updateToolGroups(List.of("admin"), true) 强管控权限边界</text>
+</svg>

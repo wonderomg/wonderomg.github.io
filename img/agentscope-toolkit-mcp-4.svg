@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="600" viewBox="0 0 1180 600">
+  <defs>
+    <linearGradient id="hdrT4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrT4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrB4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="600" rx="16" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1180" height="66" rx="16" fill="url(#hdrT4)"/>
+  <rect x="0" y="50" width="1180" height="16" fill="url(#hdrT4)"/>
+  <text x="34" y="41" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">AgentScope Java 2.0：Toolkit 统一工具总线与 MCP 三协议接入架构</text>
+  <text x="1146" y="41" text-anchor="end" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5">io.agentscope.core.tool.*</text>
+
+  <!-- Left Column: Local Java Tools -->
+  <rect x="28" y="90" width="346" height="482" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="28" y="90" width="346" height="42" rx="12" fill="#ecfdf5"/>
+  <rect x="28" y="120" width="346" height="12" fill="#ecfdf5"/>
+  <text x="46" y="117" fill="#065f46" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">1. 本地 Java 工具（@Tool 注解）</text>
+
+  <rect x="46" y="148" width="310" height="84" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="60" y="172" fill="#0f172a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">同步 / 异步响应式返回</text>
+  <text x="60" y="194" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">String / POJO / Mono&lt;T&gt; / Flux&lt;T&gt;</text>
+  <text x="60" y="216" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">无缝对接 WebClient 非阻塞 RPC 调用</text>
+
+  <rect x="46" y="246" width="310" height="92" rx="10" fill="#f0fdf4" stroke="#34d399" stroke-width="1.2"/>
+  <text x="60" y="270" fill="#047857" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">ToolResultBlock + ToolEmitter</text>
+  <text x="60" y="292" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">精细控制文本 / 多模态返回格式</text>
+  <text x="60" y="314" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">支持长耗时任务实时推送中间进度条</text>
+
+  <rect x="46" y="352" width="310" height="100" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="60" y="376" fill="#b45309" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">ToolExecutionContext 隐式注入</text>
+  <text x="60" y="398" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">透传租户 ID / 用户权限 / TraceId</text>
+  <text x="60" y="420" fill="#92400e" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">不暴露给大模型，防 Prompt 注入越权！</text>
+
+  <rect x="46" y="466" width="310" height="86" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="60" y="490" fill="#b91c1c" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">优雅降级与隔离策略</text>
+  <text x="60" y="512" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.8">toolExecutionConfig + onErrorResume</text>
+  <text x="60" y="534" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">超时/报错回传模型纠错，不崩溃主循环</text>
+
+  <!-- Center Column: Toolkit Unified Engine -->
+  <rect x="420" y="90" width="340" height="482" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <rect x="420" y="90" width="340" height="44" rx="12" fill="#059669"/>
+  <rect x="420" y="122" width="340" height="12" fill="#059669"/>
+  <text x="590" y="118" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15.5" font-weight="700">Toolkit 统一工具引擎</text>
+
+  <rect x="440" y="154" width="300" height="84" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="456" y="178" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">统一注册表 + Schema 反射</text>
+  <text x="456" y="200" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">屏蔽本地 Java 与远程 MCP 差异</text>
+  <text x="456" y="222" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">统一生成标准 JSON Schema 喂给 Model</text>
+
+  <rect x="440" y="256" width="300" height="92" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="456" y="280" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">ToolGroup 分组治理</text>
+  <text x="456" y="302" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.8">createToolGroup(name, desc, active)</text>
+  <text x="456" y="326" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">按业务域隔离 + registerMetaTool() 按需开关</text>
+
+  <rect x="440" y="366" width="300" height="84" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="456" y="390" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Reactor 并发执行器</text>
+  <text x="456" y="412" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">单轮多个 ToolUseBlock 自动并发调度</text>
+  <text x="456" y="434" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">Flux.flatMap → ToolResultBlock</text>
+
+  <rect x="440" y="468" width="300" height="84" rx="10" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="1.2"/>
+  <text x="590" y="498" text-anchor="middle" fill="#a7f3d0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700">ReActAgent.builder().toolkit(toolkit)</text>
+  <text x="590" y="526" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">模型只看统一工具列表，零感知底层来源</text>
+
+  <!-- Right Column: External MCP Servers -->
+  <rect x="806" y="90" width="346" height="482" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="806" y="90" width="346" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="806" y="120" width="346" height="12" fill="#eff6ff"/>
+  <text x="824" y="117" fill="#0369a1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">2. 外部 MCP 服务（McpClientBuilder）</text>
+
+  <rect x="824" y="152" width="310" height="112" rx="10" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="840" y="176" fill="#0369a1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">StdIO 传输（本地子进程）</text>
+  <text x="840" y="198" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">.stdioTransport("npx", ...)</text>
+  <text x="840" y="222" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">适合本地文件、Git、命令行工具调试</text>
+  <text x="840" y="244" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">注意：线上容器需防子进程泄漏</text>
+
+  <rect x="824" y="280" width="310" height="112" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.3"/>
+  <text x="840" y="304" fill="#047857" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">SSE 传输（HTTP 长连接）</text>
+  <text x="840" y="326" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">.sseTransport("http://.../sse")</text>
+  <text x="840" y="350" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">兼容早期有状态 MCP Server 部署</text>
+  <text x="840" y="372" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">经过 Nginx / SLB 时需关缓冲防断连</text>
+
+  <rect x="824" y="408" width="310" height="142" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="1032" y="420" width="88" height="22" rx="11" fill="#d97706"/>
+  <text x="1076" y="435" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="700">生产首选</text>
+  <text x="840" y="435" fill="#92400e" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Streamable HTTP</text>
+  <text x="840" y="460" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">.streamableHttpTransport(url)</text>
+  <text x="840" y="486" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">MCP 最新标准：无状态/可水平扩容</text>
+  <text x="840" y="510" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">完美过 K8s Ingress 与微服务网关</text>
+  <text x="840" y="534" fill="#b45309" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">toolkit.registerMcpClient(client)</text>
+
+  <!-- Arrows -->
+  <line x1="374" y1="290" x2="416" y2="290" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrT4)"/>
+  <line x1="806" y1="290" x2="764" y2="290" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrB4)"/>
+</svg>
