@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><script>(function(){try{var t=localStorage.getItem("icarus-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><meta><title>AgentScope ReAct实践(5)-记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出 - WONDEROMG</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="WONDEROMG"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WONDEROMG"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="🧠前面四篇我们把 AgentScope Java 2.0 的环境、消息积木、多 Agent 群聊和 Toolkit &amp;#x2F; MCP 全部打通了。但真把排障 Agent 放到线上跑几天，两个极其现实的痛点马上就会浮出水面：第一，长对话或连续查十几次日志后，上下文窗口直接被撑爆，且换个新会话就把昨天的排障结论忘得一干二净；第二，下游 Java 微服务（建 Jira 单、推钉钉告警、落库）根本没法消费大段"><meta property="og:type" content="blog"><meta property="og:title" content="WONDEROMG"><meta property="og:url" content="https://wonderomg.github.io/2026/12/29/AgentScope%E5%AE%9E%E8%B7%B55-%E8%AE%B0%E5%BF%86%E4%BD%93%E7%B3%BB%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/"><meta property="og:site_name" content="WONDEROMG"><meta property="og:description" content="🧠前面四篇我们把 AgentScope Java 2.0 的环境、消息积木、多 Agent 群聊和 Toolkit &amp;#x2F; MCP 全部打通了。但真把排障 Agent 放到线上跑几天，两个极其现实的痛点马上就会浮出水面：第一，长对话或连续查十几次日志后，上下文窗口直接被撑爆，且换个新会话就把昨天的排障结论忘得一干二净；第二，下游 Java 微服务（建 Jira 单、推钉钉告警、落库）根本没法消费大段"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://wonderomg.github.io/img/agentscope-memory-cover-5.svg"><meta property="article:published_time" content="2026-12-29T15:17:00.000Z"><meta property="article:modified_time" content="2026-12-29T15:31:38.574Z"><meta property="article:author" content="wonderomg"><meta property="article:tag" content="agentscope"><meta property="article:tag" content="ReAct"><meta property="article:tag" content="AI Agent"><meta property="article:tag" content="Java"><meta property="article:tag" content="Memory"><meta property="article:tag" content="Structured Output"><meta property="twitter:card" content="summary"><meta property="twitter:image" content="/img/agentscope-memory-cover-5.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://wonderomg.github.io/2026/12/29/AgentScope%E5%AE%9E%E8%B7%B55-%E8%AE%B0%E5%BF%86%E4%BD%93%E7%B3%BB%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/"},"headline":"AgentScope ReAct实践(5)-记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出","image":[],"datePublished":"2026-12-29T15:17:00.000Z","dateModified":"2026-12-29T15:31:38.574Z","author":{"@type":"Person","name":"wonderomg"},"publisher":{"@type":"Organization","name":"WONDEROMG","logo":{"@type":"ImageObject","url":"https://wonderomg.github.io/img/logo.svg"}},"description":"🧠前面四篇我们把 AgentScope Java 2.0 的环境、消息积木、多 Agent 群聊和 Toolkit &#x2F; MCP 全部打通了。但真把排障 Agent 放到线上跑几天，两个极其现实的痛点马上就会浮出水面：第一，长对话或连续查十几次日志后，上下文窗口直接被撑爆，且换个新会话就把昨天的排障结论忘得一干二净；第二，下游 Java 微服务（建 Jira 单、推钉钉告警、落库）根本没法消费大段"}</script><link rel="canonical" href="https://wonderomg.github.io/2026/12/29/AgentScope%E5%AE%9E%E8%B7%B55-%E8%AE%B0%E5%BF%86%E4%BD%93%E7%B3%BB%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/"><link rel="alternate" href="/rss2.xml" title="WONDEROMG" type="application/atom+xml"><link rel="icon" href="/img/favicon.svg"><link rel="dns-prefetch" href="https://giscus.app"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.2/css/all.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@9.12.0/styles/atom-one-light.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link rel="stylesheet" href="/css/default.css"><!--!--><style>html:not(.icarus-animated) body>.footer,html:not(.icarus-animated) body>.navbar,html:not(.icarus-animated) body>.section,html:not(.icarus-animated) #pjax-container>.footer,html:not(.icarus-animated) #pjax-container>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/css/justifiedGallery.min.css"><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/pace-js@1.0.2/pace.min.js"></script><!--!--><!--!--><meta name="generator" content="Hexo 5.4.0"></head><body class="is-2-column"><canvas id="bg-effect-canvas" aria-hidden="true"></canvas><nav class="navbar navbar-main"><div class="container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a></div><div class="navbar-end"><a class="navbar-item catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a><a class="navbar-item bg-effect-toggle" id="bg-effect-toggle" title="切换交互背景" aria-label="切换交互背景" href="javascript:;"><i class="fas fa-font"></i></a><a class="navbar-item theme-toggle" id="theme-toggle" title="切换深浅色模式" aria-label="切换深浅色模式" href="javascript:;"><i class="fas fa-moon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></div></div></div></nav><div id="pjax-container" data-body-class="is-2-column"><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="/img/agentscope-memory-cover-5.svg" alt="AgentScope ReAct实践(5)-记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><a class="link-muted" href="/categories/agentscope/">agentscope</a></span><span class="level-item">31 分钟读完 (大约4590个字)</span><span class="level-item article-publish-date-inline"><i class="far fa-calendar-alt mr-1"></i><span>发布于 </span><time dateTime="2026-12-29T15:17:00.000Z" title="2026/12/29 23:17:00">2026-12-29</time></span></div></div><h1 class="title is-3 is-size-4-mobile">AgentScope ReAct实践(5)-记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出</h1><div class="content"><p>🧠前面四篇我们把 <strong>AgentScope Java 2.0</strong> 的环境、消息积木、多 Agent 群聊和 <code>Toolkit</code> / MCP 全部打通了。但真把排障 Agent 放到线上跑几天，两个极其现实的痛点马上就会浮出水面：<strong>第一，长对话或连续查十几次日志后，上下文窗口直接被撑爆，且换个新会话就把昨天的排障结论忘得一干二净；第二，下游 Java 微服务（建 Jira 单、推钉钉告警、落库）根本没法消费大段自然语言，手写正则去抠 JSON 动不动就崩。</strong> 今天我们就结合 <strong>AgentScope Java 2.0</strong> 源码级机制与工程最佳实践，把「三层记忆 + 自动压缩」与「强类型结构化输出」彻底讲透。</p>
+<span id="more"></span>
+
+<p><strong>系列往期文章：</strong></p>
+<ul>
+<li><a href="/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/">(1) 核心概念全景与底层循环拆解</a></li>
+<li><a href="/2026/12/13/AgentScope%E5%AE%9E%E8%B7%B52-Java2.0%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E6%9C%80%E5%B0%8F%E9%97%AD%E7%8E%AF%E4%B8%8EStudio%E6%8A%93%E5%8C%85/">(2) Java 2.0 环境搭建、最小闭环实战与 AgentScope Studio 可视化抓包</a></li>
+<li><a href="/2026/12/20/AgentScope%E5%AE%9E%E8%B7%B53-Msg%E6%B6%88%E6%81%AF%E7%A7%AF%E6%9C%A8%E4%B8%8EFormatter%E6%96%B9%E8%A8%80%E6%9C%BA%E5%88%B6/">(3) <code>Msg</code> 消息积木与 <code>Formatter</code> 方言机制：为什么多 Agent 一群聊就乱？</a></li>
+<li><a href="/2026/12/27/AgentScope%E5%AE%9E%E8%B7%B54-Toolkit%E5%B7%A5%E7%A8%8B%E5%8C%96%E4%B8%8EMCP%E5%8F%8AMetaTool%E5%8A%A8%E6%80%81%E6%8C%82%E8%BD%BD/">(4) <code>Toolkit</code> 工程化：自定义异步工具、MCP 接入与 <code>Meta-Tool</code> 动态挂载</a></li>
+</ul>
+<hr>
+<h1 id="一、别把所有聊天都塞进-InMemoryMemory：三层记忆与-Session-边界"><a href="#一、别把所有聊天都塞进-InMemoryMemory：三层记忆与-Session-边界" class="headerlink" title="一、别把所有聊天都塞进 InMemoryMemory：三层记忆与 Session 边界"></a>一、别把所有聊天都塞进 <code>InMemoryMemory</code>：三层记忆与 Session 边界</h1><p>很多同学做第一个 Agent 时，从头到尾只用 <code>new InMemoryMemory()</code>——它在 3～5 轮的 Demo 里丝滑无比，但放到生产环境就像<strong>写后端服务只用 <code>ArrayList</code> 存全量历史数据，既不做淘汰、也不落库</strong>。</p>
+<p>先看 AgentScope Java 2.0 的 <strong>L1 / L2 / L3 三层记忆架构全景</strong>（点击图片可放大并支持触控板跟手缩放）：</p>
+<p><img src="/img/agentscope-memory-tiers-5.svg" alt="AgentScope Java 2.0：三层记忆体系与 AutoContextMemory 自动压缩/卸载架构"></p>
+<h3 id="1-先补齐-Java-2-0-模块化-Maven-依赖（照抄不踩缺包坑）"><a href="#1-先补齐-Java-2-0-模块化-Maven-依赖（照抄不踩缺包坑）" class="headerlink" title="1. 先补齐 Java 2.0 模块化 Maven 依赖（照抄不踩缺包坑）"></a>1. 先补齐 Java 2.0 模块化 Maven 依赖（照抄不踩缺包坑）</h3><p>记住第 2 篇讲过的 <strong>Java 2.0 模块化拆包原则</strong>：<code>InMemoryMemory</code> 在 <code>agentscope-core</code> 里开箱即用，但 <strong><code>AutoContextMemory</code></strong> 与 <strong><code>Mem0LongTermMemory</code></strong> 属于独立扩展模块，使用前需在 <code>pom.xml</code> 中按需引入：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- L2：自动上下文压缩与大报文卸载扩展 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.agentscope<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>agentscope-extensions-autocontext-memory<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;agentscope.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">&lt;!-- L3：Mem0 跨会话长期语义记忆扩展 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.agentscope<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>agentscope-extensions-mem0<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;agentscope.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-后端最容易混淆的边界：Session-持久化-vs-LongTermMemory-语义记忆"><a href="#2-后端最容易混淆的边界：Session-持久化-vs-LongTermMemory-语义记忆" class="headerlink" title="2. 后端最容易混淆的边界：Session 持久化 vs LongTermMemory 语义记忆"></a>2. 后端最容易混淆的边界：<code>Session</code> 持久化 vs <code>LongTermMemory</code> 语义记忆</h3><p>很多 Java 后端同学一听“长期记忆”，会下意识觉得“那不就是把聊天记录存进 MySQL / Redis 吗？”——<strong>大错特错！</strong> 两者在 Agent 架构里解决的是完全不同的问题：</p>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">短期记忆 + <code>Session</code> 持久化（如 Redis / DB）</th>
+<th align="left">跨会话长期记忆 <code>LongTermMemory</code>（如 Mem0）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>存的是什么</strong></td>
+<td align="left">某一次会话里的<strong>逐条原始消息流水</strong>（含 <code>ToolUseBlock</code> / <code>ToolResultBlock</code>）</td>
+<td align="left">跨多次会话提炼出来的<strong>事实、偏好与经验结论</strong>（如“交易域 <code>t_order</code> 归张工负责”）</td>
+</tr>
+<tr>
+<td align="left"><strong>读取方式</strong></td>
+<td align="left">按 <code>sessionId</code> 顺序全量恢复（用于刷新页面/服务重启后断点续聊）</td>
+<td align="left">按当前问题的<strong>向量语义相似度</strong> Top-K 召回</td>
+</tr>
+<tr>
+<td align="left"><strong>生命周期</strong></td>
+<td align="left">随单次会话结束归档</td>
+<td align="left">随用户 / 业务域长期演进、自动去重与更新</td>
+</tr>
+<tr>
+<td align="left"><strong>典型搭配</strong></td>
+<td align="left"><strong><code>AutoContextMemory</code> + <code>Session</code> 持久化</strong>（保单次长会话不爆窗、不丢状态）</td>
+<td align="left"><strong><code>Mem0LongTermMemory</code></strong>（让 Agent 越用越懂你的团队与业务）</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="二、防长对话爆窗：AutoContextMemory-渐进压缩与-pinnedToolNames-防误伤"><a href="#二、防长对话爆窗：AutoContextMemory-渐进压缩与-pinnedToolNames-防误伤" class="headerlink" title="二、防长对话爆窗：AutoContextMemory 渐进压缩与 pinnedToolNames 防误伤"></a>二、防长对话爆窗：<code>AutoContextMemory</code> 渐进压缩与 <code>pinnedToolNames</code> 防误伤</h1><p>还记得第 1 篇算过的账吗？如果一个排障 Agent 连续查了 15 次日志、慢 SQL 和 K8s 事件，哪怕每次工具只吐 1,500 Tokens，历史记录也会按 <code>O(N²)</code> 像滚雪球一样膨胀到数万 Tokens，不仅延迟翻倍，还会撞上模型上下文上限报错。</p>
+<p>Anthropic 在工程长文 <em>Effective Context Engineering for AI Agents</em> 中总结了生产级上下文治理的两大核心手段：<strong>卸载（Offloading）与压缩（Compaction）</strong>。AgentScope Java 2.0 的 <strong><code>AutoContextMemory</code></strong> 正是把这套思路工程化落地到了 JVM 里：</p>
+<ol>
+<li><strong>大载荷自动卸载（Offload）</strong>：遇到工具返回的超长载荷（比如几百行堆栈或大段 YAML 配置），框架把原始大报文卸载到外存，在活跃上下文里只留一段精简预览与引用标记——需要复查细节时再按需重读，避免每轮白白重发几千 Token；</li>
+<li><strong>多级渐进压缩 + <code>lastKeep</code> 保护区</strong>：当活跃上下文的 Token 数超过 <code>maxToken * tokenRatio</code>（或消息条数超过 <code>msgThreshold</code>）时，优先压缩历史轮次工具输出与旧对话为高密度摘要，同时<strong>严格保护最近 <code>lastKeep</code> 条消息原样不动</strong>；</li>
+<li><strong>源码级关键保障 1——绝不拆散 ReAct <code>tool_use</code> / <code>tool_result</code> 配对</strong>：如果粗暴按条数截断，把某轮的 <code>ToolUseBlock</code> 留着却把对应的 <code>ToolResultBlock</code> 裁掉了，大模型不仅可能直接报 API 400，还常误以为刚才的工具没调成功而陷入<strong>无限重复调用同一工具的死循环</strong>！<code>AutoContextMemory</code> 在当前轮与历史压缩策略中专门做了 ReAct 结构完整性保护；</li>
+<li><strong>源码级关键保障 2——<code>pinnedToolNames</code> 白名单防误压缩</strong>：假设你的 Agent 在开场时调用了一个 <code>loadRunbook</code> / <code>loadSkillDoc</code> 工具加载了一篇排障 SOP 手册，你不希望后续压缩把它替换成几行残缺预览——通过 <code>AutoContextConfig</code> 的 <strong><code>pinnedToolNames</code></strong> 集合即可将其钉住，跳过历史工具链提取、大报文卸载和摘要覆盖！</li>
+</ol>
+<h3 id="Java-2-0-生产级装配代码"><a href="#Java-2-0-生产级装配代码" class="headerlink" title="Java 2.0 生产级装配代码"></a>Java 2.0 生产级装配代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.wonderomg.agentscope.memory;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.ReActAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.autocontext.AutoContextConfig;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.autocontext.AutoContextMemory;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.tool.Toolkit;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.extensions.model.dashscope.DashScopeChatModel;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.Set;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">AutoContextDemo</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> ReActAgent <span class="title">buildLongRunningOpsAgent</span><span class="params">(</span></span></span><br><span class="line"><span class="params"><span class="function">            DashScopeChatModel reasoningModel,</span></span></span><br><span class="line"><span class="params"><span class="function">            DashScopeChatModel summaryModel,</span></span></span><br><span class="line"><span class="params"><span class="function">            Toolkit toolkit)</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 1. 配置上下文自动压缩水位线、近期保护区与白名单防误伤</span></span><br><span class="line">        AutoContextConfig config = AutoContextConfig.builder()</span><br><span class="line">                .maxToken(<span class="number">64</span> * <span class="number">1024</span>)   <span class="comment">// 工作上下文窗口上限（64K）</span></span><br><span class="line">                .tokenRatio(<span class="number">0.75</span>)      <span class="comment">// 达到 75%（约 48K）时自动触发卸载/压缩</span></span><br><span class="line">                .lastKeep(<span class="number">16</span>)          <span class="comment">// 保护最近 16 条消息原样保留，不破坏近期推理链</span></span><br><span class="line">                .msgThreshold(<span class="number">40</span>)      <span class="comment">// 消息数达到 40 条后纳入压缩评估</span></span><br><span class="line">                .pinnedToolNames(Set.of(<span class="string">&quot;loadSopRunbook&quot;</span>)) <span class="comment">// 关键 SOP/Skill 工具输出钉住不被误压缩</span></span><br><span class="line">                .build();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 成本优化秘籍：主推理用高智商模型（如 qwen-max），摘要压缩单独传入轻快低价模型（qwen-plus/turbo）！</span></span><br><span class="line">        AutoContextMemory autoMemory = <span class="keyword">new</span> AutoContextMemory(config, summaryModel);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 直接替换原来的 InMemoryMemory，上层业务代码零改动</span></span><br><span class="line">        <span class="keyword">return</span> ReActAgent.builder()</span><br><span class="line">                .name(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">                .sysPrompt(<span class="string">&quot;你是线上 SRE 排障专家，支持多轮深度追踪。&quot;</span>)</span><br><span class="line">                .model(reasoningModel)</span><br><span class="line">                .toolkit(toolkit)</span><br><span class="line">                .memory(autoMemory)</span><br><span class="line">                .maxIters(<span class="number">12</span>)</span><br><span class="line">                .build();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="三、跨会话不失忆：LongTermMemory-控制模式与-Mem0-自托管适配"><a href="#三、跨会话不失忆：LongTermMemory-控制模式与-Mem0-自托管适配" class="headerlink" title="三、跨会话不失忆：LongTermMemory 控制模式与 Mem0 自托管适配"></a>三、跨会话不失忆：<code>LongTermMemory</code> 控制模式与 Mem0 自托管适配</h1><p>解决了单会话不爆窗，再看跨会话语义记忆：昨天你跟 <code>OpsBot</code> 排查完确认过“<code>order-service</code> 的导出接口归交易组张工负责，大表 <code>t_order</code> 已排期周四加索引”。今天值班同学开了个全新会话问“<code>order-service</code> 导出又慢了，该找谁处理？”——如果只有短期记忆，Agent 又得傻傻重头问一遍。</p>
+<p>AgentScope Java 2.0 抽象了统一的 <strong><code>LongTermMemory</code></strong> 接口（核心就两个方法：<code>record(List&lt;Msg&gt;)</code> 提炼写入，<code>retrieve(Msg)</code> 语义召回），并内置了业界主流的 <strong><code>Mem0LongTermMemory</code></strong> 实现。</p>
+<h3 id="1-选对控制模式：STATIC-CONTROL-vs-AGENT-CONTROL-vs-BOTH"><a href="#1-选对控制模式：STATIC-CONTROL-vs-AGENT-CONTROL-vs-BOTH" class="headerlink" title="1. 选对控制模式：STATIC_CONTROL vs AGENT_CONTROL vs BOTH"></a>1. 选对控制模式：<code>STATIC_CONTROL</code> vs <code>AGENT_CONTROL</code> vs <code>BOTH</code></h3><table>
+<thead>
+<tr>
+<th align="left">控制模式</th>
+<th align="left">底层触发时机</th>
+<th align="left">优点</th>
+<th align="left">缺点与适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>STATIC_CONTROL</code></strong></td>
+<td align="left">框架在推理前自动调用 <code>retrieve</code>，回复后自动调用 <code>record</code></td>
+<td align="left"><strong>零额外模型工具轮次、延迟稳定可预测</strong>、模型不用操心记忆</td>
+<td align="left">每轮都会查一次，无关问题可能带入少量噪音；适合<strong>客服、日常排障助手</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>AGENT_CONTROL</code></strong></td>
+<td align="left">框架把记忆存取封装成工具，由大模型自主决定<strong>何时查、记什么</strong></td>
+<td align="left">召回更精准、只在真正需要时才落库，噪音极低</td>
+<td align="left">每次存取会多消耗 1 轮 ReAct 工具调用；适合<strong>个人助理、知识沉淀型 Agent</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>BOTH</code></strong></td>
+<td align="left">静态自动召回 + 允许模型自主调用记忆工具双管齐下</td>
+<td align="left">兼顾基础上下文自动补齐与深度追查</td>
+<td align="left">成本与复杂度最高；适合<strong>复杂长周期专家 Agent</strong></td>
+</tr>
+</tbody></table>
+<h3 id="2-企业内网落地要点：Mem0-平台版-vs-自托管版（apiType-适配）"><a href="#2-企业内网落地要点：Mem0-平台版-vs-自托管版（apiType-适配）" class="headerlink" title="2. 企业内网落地要点：Mem0 平台版 vs 自托管版（apiType 适配）"></a>2. 企业内网落地要点：Mem0 平台版 vs 自托管版（<code>apiType</code> 适配）</h3><p>实际企业落地时，绝大多数公司<strong>不会把内部故障日志发到 Mem0 公有云</strong>，而是会在内网 VPC 私有化部署一套自托管 Mem0。由于 Mem0 Platform Cloud 和 Self-Hosted 开源版的 OpenAPI 路径与响应结构存在差异，AgentScope Java 2.0 的 <code>Mem0LongTermMemory</code> 内置了兼容适配器，只需通过 <strong><code>apiType(...)</code></strong> 一行切换：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> io.agentscope.core.ReActAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.LongTermMemoryMode;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.mem0.Mem0ApiType;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.mem0.Mem0LongTermMemory;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 A：企业内网自托管 Mem0（生产数据不出内网，强烈推荐）</span></span><br><span class="line">Mem0LongTermMemory selfHostedMem = Mem0LongTermMemory.builder()</span><br><span class="line">        .agentName(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">        .userId(<span class="string">&quot;team-order-sre&quot;</span>)              <span class="comment">// 按团队/用户做多租户隔离</span></span><br><span class="line">        .apiBaseUrl(<span class="string">&quot;http://mem0.internal:8000&quot;</span>)</span><br><span class="line">        .apiType(Mem0ApiType.SELF_HOSTED)      <span class="comment">// 自动切换自托管 API 路径与解析适配器</span></span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 B：快速试用 Mem0 官方云平台（Platform API）</span></span><br><span class="line">Mem0LongTermMemory platformMem = Mem0LongTermMemory.builder()</span><br><span class="line">        .agentName(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">        .userId(<span class="string">&quot;team-order-sre&quot;</span>)</span><br><span class="line">        .apiKey(System.getenv(<span class="string">&quot;MEM0_API_KEY&quot;</span>))</span><br><span class="line">        .apiType(Mem0ApiType.PLATFORM)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 短期 AutoContextMemory + 长期 Mem0LongTermMemory 组合装配</span></span><br><span class="line">ReActAgent opsBot = ReActAgent.builder()</span><br><span class="line">        .name(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">        .sysPrompt(<span class="string">&quot;你是交易域 SRE 排障专家，请结合历史已知结论快速定位问题。&quot;</span>)</span><br><span class="line">        .model(reasoningModel)</span><br><span class="line">        .toolkit(toolkit)</span><br><span class="line">        .memory(autoMemory)</span><br><span class="line">        .longTermMemory(selfHostedMem)</span><br><span class="line">        .longTermMemoryMode(LongTermMemoryMode.STATIC_CONTROL)</span><br><span class="line">        .build();</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="四、告别脆弱正则：Java-2-0-强类型结构化输出与三大收敛机制对比"><a href="#四、告别脆弱正则：Java-2-0-强类型结构化输出与三大收敛机制对比" class="headerlink" title="四、告别脆弱正则：Java 2.0 强类型结构化输出与三大收敛机制对比"></a>四、告别脆弱正则：Java 2.0 强类型结构化输出与三大收敛机制对比</h1><p>聊完“记什么”，再解决最后一个让无数 Java 后端抓狂的问题——<strong>“怎么让 Agent 吐出严格能被微服务反序列化的业务对象？”</strong></p>
+<p>以前野生教程的做法是在 Prompt 里苦口婆心写：“请严格只输出纯 JSON，不要加任何解释文字和代码块标记！”——结果跑 100 次总有 3 次模型客气地多回了一句“好的，以下是诊断结果：”，下游的 <code>objectMapper.readValue(...)</code> 当场抛 <code>JsonParseException</code> 挂掉！</p>
+<p>AgentScope Java 2.0 把结构化输出做成了极度符合 Java 工程直觉的一等公民 API：<strong>直接把目标 POJO 的 <code>Class&lt;T&gt;</code> 传给 <code>agent.call(userMsg, FaultReport.class)</code>，然后用 <code>reply.getStructuredData(FaultReport.class)</code> 拿强类型对象！</strong> 先看全链路拆解图：</p>
+<p><img src="/img/agentscope-structured-output-5.svg" alt="告别脆弱正则：Java 2.0 强类型结构化输出（Structured Output）收敛链路"></p>
+<h3 id="1-深度剖析：Java-2-0-三种底层收敛机制怎么选？"><a href="#1-深度剖析：Java-2-0-三种底层收敛机制怎么选？" class="headerlink" title="1. 深度剖析：Java 2.0 三种底层收敛机制怎么选？"></a>1. 深度剖析：Java 2.0 三种底层收敛机制怎么选？</h3><p>很多文章还停留在 1.x 的旧写法，但 <strong>AgentScope Java 2.0 在模型层原生引入了 <code>nativeStructuredOutput</code>（基于大模型原生 <code>response_format</code> JSON Schema 约束解码）</strong>，三种机制的差异一目了然：</p>
+<table>
+<thead>
+<tr>
+<th align="left">收敛机制</th>
+<th align="left">底层原理</th>
+<th align="left">优点与适用场景</th>
+<th align="left">注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>2.0 原生结构化输出</strong><br><code>nativeStructuredOutput(true)</code></td>
+<td align="left">直接走大模型 API 原生 <code>response_format</code>（受限解码 Constrained Decoding）</td>
+<td align="left"><strong>准确率最高、零额外工具轮次、最省 Token</strong>；适合 Qwen3-Max / GPT-4o 等现代模型</td>
+<td align="left">若同时开启工具调用，可配 <code>nativeStructuredOutputWithTools(true)</code> 控制兼容行为</td>
+</tr>
+<tr>
+<td align="left"><strong>工具调用强约束</strong><br><code>TOOL_CHOICE</code>（1.x 默认 / 2.0 通用兜底）</td>
+<td align="left">框架自动注册内置 <code>generate_response</code> 工具并用 <code>tool_choice</code> 强制最后一步交卷</td>
+<td align="left"><strong>和 ReAct 多轮工具探路配合极稳</strong>，几乎所有支持 Function Calling 的主流模型都兼容</td>
+<td align="left">字段校验失败时会自动触发一次自我修正重试</td>
+</tr>
+<tr>
+<td align="left"><strong>提示词引导兜底</strong><br><code>PROMPT</code></td>
+<td align="left">通过 Prompt 约束输出 JSON 并由框架提取校验</td>
+<td align="left">唯一能兼容<strong>不支持 <code>tool_choice</code> 与 <code>response_format</code> 的老模型或本地小模型</strong></td>
+<td align="left">稳定性不如前两者，建议仅作低配模型兜底</td>
+</tr>
+</tbody></table>
+<h3 id="2-完整实战：用-JsonPropertyDescription-call-msg-FaultReport-class-驱动下游微服务"><a href="#2-完整实战：用-JsonPropertyDescription-call-msg-FaultReport-class-驱动下游微服务" class="headerlink" title="2. 完整实战：用 @JsonPropertyDescription + call(msg, FaultReport.class) 驱动下游微服务"></a>2. 完整实战：用 <code>@JsonPropertyDescription</code> + <code>call(msg, FaultReport.class)</code> 驱动下游微服务</h3><h4 id="Step-1：定义扁平业务契约-POJO（加-JsonPropertyDescription-准确率暴涨！）"><a href="#Step-1：定义扁平业务契约-POJO（加-JsonPropertyDescription-准确率暴涨！）" class="headerlink" title="Step 1：定义扁平业务契约 POJO（加 @JsonPropertyDescription 准确率暴涨！）"></a>Step 1：定义扁平业务契约 POJO（加 <code>@JsonPropertyDescription</code> 准确率暴涨！）</h4><p>很多 Java 同学只写字段名（如 <code>severity</code>、<code>actions</code>）不加注释，模型只能靠猜字段格式。<strong>用 Jackson 的 <code>@JsonPropertyDescription</code> 给每个字段写明取值枚举和约束</strong>，AgentScope 生成 JSON Schema 时会自动把这些描述喂给大模型，字段填错率能立降一半以上：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.wonderomg.agentscope.model;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyDescription;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">FaultReport</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@JsonPropertyDescription(&quot;故障严重等级，必须严格为 P0、P1 或 P2 之一&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> String severity;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@JsonPropertyDescription(&quot;确认引发故障的核心微服务名，例如 order-service&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> String serviceName;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@JsonPropertyDescription(&quot;用 1～2 句话精炼总结故障根本原因，必须基于工具查到的事实证据&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> String rootCauseSummary;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@JsonPropertyDescription(&quot;按执行优先级排序的 2～4 条具体止血与修复动作&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> List&lt;String&gt; actions;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 必须提供无参构造函数供 Jackson 底层反序列化使用</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">FaultReport</span><span class="params">()</span> </span>&#123;&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="Step-2：开启-2-0-原生结构化能力并强类型消费"><a href="#Step-2：开启-2-0-原生结构化能力并强类型消费" class="headerlink" title="Step 2：开启 2.0 原生结构化能力并强类型消费"></a>Step 2：开启 2.0 原生结构化能力并强类型消费</h4><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> com.wonderomg.agentscope.model.FaultReport;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.ReActAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.message.Msg;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.message.MsgRole;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.extensions.model.dashscope.DashScopeChatModel;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.time.Duration;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 构建支持 2.0 原生结构化输出的模型客户端</span></span><br><span class="line">DashScopeChatModel model = DashScopeChatModel.builder()</span><br><span class="line">        .apiKey(System.getenv(<span class="string">&quot;DASHSCOPE_API_KEY&quot;</span>))</span><br><span class="line">        .modelName(<span class="string">&quot;qwen3-max&quot;</span>)</span><br><span class="line">        .nativeStructuredOutput(<span class="keyword">true</span>) <span class="comment">// 2.0 推荐：优先启用模型原生 response_format 结构化约束</span></span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line">ReActAgent opsBot = ReActAgent.builder()</span><br><span class="line">        .name(<span class="string">&quot;OpsBot&quot;</span>)</span><br><span class="line">        .sysPrompt(<span class="string">&quot;你是资深 SRE 专家。先调用工具查清日志与慢 SQL 证据，再输出最终故障报告。&quot;</span>)</span><br><span class="line">        .model(model)</span><br><span class="line">        .toolkit(toolkit)</span><br><span class="line">        .memory(autoMemory)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 传入目标类 FaultReport.class：Agent 先自由多轮调工具查证据，最后一步强制按 Schema 交卷！</span></span><br><span class="line">Msg userMsg = Msg.builder()</span><br><span class="line">        .name(<span class="string">&quot;alert-webhook&quot;</span>)</span><br><span class="line">        .role(MsgRole.USER)</span><br><span class="line">        .textContent(<span class="string">&quot;告警触发：order-service 过去 5 分钟 P99 超时，请排查并输出标准故障报告。&quot;</span>)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line">Msg reply = opsBot.call(userMsg, FaultReport.class).block(Duration.ofSeconds(<span class="number">60</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 零正则、零 JSON.parse，直接拿强类型 Java 对象对接 Jira / 钉钉 / 数据库！</span></span><br><span class="line"><span class="keyword">if</span> (reply != <span class="keyword">null</span>) &#123;</span><br><span class="line">    FaultReport report = reply.getStructuredData(FaultReport.class);</span><br><span class="line">    System.out.println(<span class="string">&quot;故障等级: &quot;</span> + report.severity);</span><br><span class="line">    System.out.println(<span class="string">&quot;根因服务: &quot;</span> + report.serviceName);</span><br><span class="line">    System.out.println(<span class="string">&quot;核心根因: &quot;</span> + report.rootCauseSummary);</span><br><span class="line">    System.out.println(<span class="string">&quot;应急动作: &quot;</span> + report.actions);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>看到这里，你就能体会到 AgentScope 2.0 设计的精妙之处：<strong>推理探路过程依然完全自由（想调几轮日志、慢 SQL 工具就调几轮），只有在最后一步收口时，框架才按 <code>FaultReport</code> 的 JSON Schema 把输出牢牢钉死</strong>；如果模型不原生支持 <code>response_format</code>，框架也会自动平滑降级到 <code>generate_response</code> 工具约束模式并在校验失败时自动自纠重试，最终干干净净存入 <code>reply.metadata</code> 供 <code>getStructuredData(...)</code> 提取！</p>
+<hr>
+<h1 id="五、记忆与结构化输出-5-个高频避坑清单"><a href="#五、记忆与结构化输出-5-个高频避坑清单" class="headerlink" title="五、记忆与结构化输出 5 个高频避坑清单"></a>五、记忆与结构化输出 5 个高频避坑清单</h1><ol>
+<li><p><strong>坑 1：只引了 <code>agentscope-core</code>，直接抄 <code>AutoContextMemory</code> / <code>Mem0LongTermMemory</code> 导致找不到类</strong></p>
+<ul>
+<li><strong>解法</strong>：2.0 已模块化拆包，务必在 <code>pom.xml</code> 中显式补全 <code>agentscope-extensions-autocontext-memory</code> 与 <code>agentscope-extensions-mem0</code>。</li>
+</ul>
+</li>
+<li><p><strong>坑 2：<code>AutoContextConfig.lastKeep</code> 设得过小（比如 <code>2</code>），或核心手册被当成普通大报文压扁</strong></p>
+<ul>
+<li><strong>现象</strong>：刚查完的工具结果被过早摘要，模型下一轮“失忆”重复调工具；或开场加载的 SOP 手册被压缩成残缺预览。</li>
+<li><strong>解法</strong>：<code>lastKeep</code> 建议设为 <strong><code>10～20</code></strong>，并把不能丢失的关键工具名加入 <strong><code>pinnedToolNames</code></strong> 白名单。</li>
+</ul>
+</li>
+<li><p><strong>坑 3：<code>Mem0LongTermMemory</code> 忘了做用户 / 租户隔离，或内网自托管忘了设 <code>apiType</code></strong></p>
+<ul>
+<li><strong>现象</strong>：所有请求共用默认 <code>userId</code> 造成跨团队记忆串台；或者连自托管 Mem0 时默认走了云平台 API 路径直接报 404/401。</li>
+<li><strong>解法</strong>：按当前业务 <code>userId</code> / <code>tenantId</code> 隔离，自托管集群务必显式配置 <strong><code>Mem0ApiType.SELF_HOSTED</code></strong>。</li>
+</ul>
+</li>
+<li><p><strong>坑 4：直接把 5 层嵌套的数据库 Entity 实体类传给结构化输出，或漏写无参构造</strong></p>
+<ul>
+<li><strong>现象</strong>：编译不报错，运行时反序列化失败，或复杂嵌套 Schema 导致模型频繁填错字段白烧重试 Token。</li>
+<li><strong>解法</strong>：专门建一层<strong>扁平、带无参构造、每个字段贴上 <code>@JsonPropertyDescription</code></strong> 的输出 DTO（如 <code>FaultReport</code>），再在 Service 层转换成数据库实体。</li>
+</ul>
+</li>
+<li><p><strong>坑 5：用不支持原生结构化输出的老模型硬开 <code>nativeStructuredOutput(true)</code></strong></p>
+<ul>
+<li><strong>现象</strong>：部分老版本兼容网关或开源小模型不支持 <code>response_format: json_schema</code>，直接返回 HTTP 400。</li>
+<li><strong>解法</strong>：对接此类模型时保持默认 <code>nativeStructuredOutput(false)</code>，交由 AgentScope 的工具调用 / 提示词降级机制安全兜底即可。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h1 id="六、本篇小结与延伸阅读"><a href="#六、本篇小结与延伸阅读" class="headerlink" title="六、本篇小结与延伸阅读"></a>六、本篇小结与延伸阅读</h1><p>这一篇我们把 AgentScope Java 2.0 生产落地的“记忆管理”与“出口契约”两道关全部打通了：</p>
+<ol>
+<li><strong>分清边界 + 配齐依赖</strong>：明确短期 <code>Session</code> 持久化与跨会话 <code>LongTermMemory</code> 语义记忆的分工，配齐 <code>autocontext-memory</code> 与 <code>mem0</code> 独立扩展坐标；</li>
+<li><strong>长对话防爆窗</strong>：用 <code>AutoContextMemory</code>（<code>maxToken</code> / <code>tokenRatio</code> / <code>lastKeep</code> / <code>pinnedToolNames</code> + 大报文 Offload + 独立低成本摘要模型）稳住长链路成本与 ReAct 工具链完整性；</li>
+<li><strong>跨会话记经验</strong>：用 <code>Mem0LongTermMemory</code> 配合 <code>STATIC_CONTROL</code> / <code>AGENT_CONTROL</code> / <code>BOTH</code> 以及 <code>Mem0ApiType</code> 适配内网私有化部署；</li>
+<li><strong>出口强类型收敛</strong>：用 <code>nativeStructuredOutput(true)</code> + <code>@JsonPropertyDescription</code> + <code>agent.call(msg, FaultReport.class)</code> 彻底告别脆弱正则，让 AI Agent 的输出直接接入 Java 微服务自动化闭环。</li>
+</ol>
+<p><strong>权威延伸阅读</strong>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://java.agentscope.io/">AgentScope Java 官方文档 · Memory 与 Structured Output</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/agentscope-ai/agentscope-java">AgentScope Java 官方源码仓库（GitHub · autocontext &amp; mem0 扩展）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic Engineering · Effective context engineering for AI agents</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.mem0.ai/">Mem0 官方文档 · Self-Hosted vs Platform Architecture</a></li>
+</ul>
+</div><div class="article-licensing box"><div class="licensing-title"><p>AgentScope ReAct实践(5)-记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出</p><p><a href="https://wonderomg.github.io/2026/12/29/AgentScope实践5-记忆体系上下文压缩与强类型结构化输出/">https://wonderomg.github.io/2026/12/29/AgentScope实践5-记忆体系上下文压缩与强类型结构化输出/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>wonderomg</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-12-29</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-29</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/agentscope/">agentscope</a><a class="link-muted mr-2" rel="tag" href="/tags/ReAct/">ReAct</a><a class="link-muted mr-2" rel="tag" href="/tags/AI-Agent/">AI Agent</a><a class="link-muted mr-2" rel="tag" href="/tags/Java/">Java</a><a class="link-muted mr-2" rel="tag" href="/tags/Memory/">Memory</a><a class="link-muted mr-2" rel="tag" href="/tags/Structured-Output/">Structured Output</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/12/27/AgentScope%E5%AE%9E%E8%B7%B54-Toolkit%E5%B7%A5%E7%A8%8B%E5%8C%96%E4%B8%8EMCP%E5%8F%8AMetaTool%E5%8A%A8%E6%80%81%E6%8C%82%E8%BD%BD/"><span class="level-item">AgentScope ReAct实践(4)-Toolkit工程化：自定义异步工具、MCP接入与Meta-Tool动态挂载</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card"><div class="card-content"><h3 class="title is-5">评论</h3><div class="giscus" id="giscus-container"></div><script>(function() {
+            var container = document.getElementById('giscus-container');
+            if (!container) return;
+            var cfg = {"repo":"wonderomg/wonderomg.github.io","repoId":"MDEwOlJlcG9zaXRvcnk4MjY5MzMxMw==","category":"Announcements","categoryId":"DIC_kwDOBO3Mwc4DN5vs","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","lang":"zh-CN","loading":"lazy"};
+            var mounted = false;
+            var observer = null;
+
+            function mountGiscus() {
+                if (mounted) return;
+                if (document.getElementById('giscus-container') !== container) return;
+                mounted = true;
+                if (observer) {
+                    observer.disconnect();
+                    observer = null;
+                }
+                container.innerHTML = '';
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var script = document.createElement('script');
+                script.src = 'https://giscus.app/client.js';
+                script.async = true;
+                script.crossOrigin = 'anonymous';
+                script.setAttribute('data-repo', cfg.repo);
+                script.setAttribute('data-repo-id', cfg.repoId);
+                script.setAttribute('data-category', cfg.category);
+                script.setAttribute('data-category-id', cfg.categoryId);
+                script.setAttribute('data-mapping', cfg.mapping);
+                script.setAttribute('data-strict', cfg.strict);
+                script.setAttribute('data-reactions-enabled', cfg.reactionsEnabled);
+                script.setAttribute('data-emit-metadata', cfg.emitMetadata);
+                script.setAttribute('data-input-position', cfg.inputPosition);
+                script.setAttribute('data-theme', isDark ? 'transparent_dark' : 'noborder_light');
+                script.setAttribute('data-lang', cfg.lang);
+                container.appendChild(script);
+            }
+
+            if (typeof IntersectionObserver === 'function') {
+                observer = new IntersectionObserver(function(entries) {
+                    if (entries.some(function(entry) { return entry.isIntersecting; })) {
+                        mountGiscus();
+                    }
+                }, { rootMargin: '400px 0px' });
+                observer.observe(container);
+            }
+
+            function scheduleIdleMount() {
+                if (typeof window.requestIdleCallback === 'function') {
+                    window.requestIdleCallback(mountGiscus, { timeout: 1500 });
+                } else {
+                    setTimeout(mountGiscus, 600);
+                }
+            }
+
+            if (document.readyState === 'complete') {
+                scheduleIdleMount();
+            } else {
+                window.addEventListener('load', scheduleIdleMount, { once: true });
+            }
+        })();</script></div></div></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#一、别把所有聊天都塞进-InMemoryMemory：三层记忆与-Session-边界"><span class="level-left"><span class="level-item">1</span><span class="level-item">一、别把所有聊天都塞进 InMemoryMemory：三层记忆与 Session 边界</span></span></a><ul class="menu-list"><ul class="menu-list"><li><a class="level is-mobile" href="#1-先补齐-Java-2-0-模块化-Maven-依赖（照抄不踩缺包坑）"><span class="level-left"><span class="level-item">1.1.1</span><span class="level-item">1. 先补齐 Java 2.0 模块化 Maven 依赖（照抄不踩缺包坑）</span></span></a></li><li><a class="level is-mobile" href="#2-后端最容易混淆的边界：Session-持久化-vs-LongTermMemory-语义记忆"><span class="level-left"><span class="level-item">1.1.2</span><span class="level-item">2. 后端最容易混淆的边界：Session 持久化 vs LongTermMemory 语义记忆</span></span></a></li></ul></ul></li><li><a class="level is-mobile" href="#二、防长对话爆窗：AutoContextMemory-渐进压缩与-pinnedToolNames-防误伤"><span class="level-left"><span class="level-item">2</span><span class="level-item">二、防长对话爆窗：AutoContextMemory 渐进压缩与 pinnedToolNames 防误伤</span></span></a><ul class="menu-list"><ul class="menu-list"><li><a class="level is-mobile" href="#Java-2-0-生产级装配代码"><span class="level-left"><span class="level-item">2.1.1</span><span class="level-item">Java 2.0 生产级装配代码</span></span></a></li></ul></ul></li><li><a class="level is-mobile" href="#三、跨会话不失忆：LongTermMemory-控制模式与-Mem0-自托管适配"><span class="level-left"><span class="level-item">3</span><span class="level-item">三、跨会话不失忆：LongTermMemory 控制模式与 Mem0 自托管适配</span></span></a><ul class="menu-list"><ul class="menu-list"><li><a class="level is-mobile" href="#1-选对控制模式：STATIC-CONTROL-vs-AGENT-CONTROL-vs-BOTH"><span class="level-left"><span class="level-item">3.1.1</span><span class="level-item">1. 选对控制模式：STATIC_CONTROL vs AGENT_CONTROL vs BOTH</span></span></a></li><li><a class="level is-mobile" href="#2-企业内网落地要点：Mem0-平台版-vs-自托管版（apiType-适配）"><span class="level-left"><span class="level-item">3.1.2</span><span class="level-item">2. 企业内网落地要点：Mem0 平台版 vs 自托管版（apiType 适配）</span></span></a></li></ul></ul></li><li><a class="level is-mobile" href="#四、告别脆弱正则：Java-2-0-强类型结构化输出与三大收敛机制对比"><span class="level-left"><span class="level-item">4</span><span class="level-item">四、告别脆弱正则：Java 2.0 强类型结构化输出与三大收敛机制对比</span></span></a><ul class="menu-list"><ul class="menu-list"><li><a class="level is-mobile" href="#1-深度剖析：Java-2-0-三种底层收敛机制怎么选？"><span class="level-left"><span class="level-item">4.1.1</span><span class="level-item">1. 深度剖析：Java 2.0 三种底层收敛机制怎么选？</span></span></a></li><li><a class="level is-mobile" href="#Step-2：开启-2-0-原生结构化能力并强类型消费"><span class="level-left"><span class="level-item">4.1.2</span><span class="level-item">Step 2：开启 2.0 原生结构化能力并强类型消费</span></span></a></li></ul></ul></li><li><a class="level is-mobile" href="#五、记忆与结构化输出-5-个高频避坑清单"><span class="level-left"><span class="level-item">5</span><span class="level-item">五、记忆与结构化输出 5 个高频避坑清单</span></span></a></li><li><a class="level is-mobile" href="#六、本篇小结与延伸阅读"><span class="level-left"><span class="level-item">6</span><span class="level-item">六、本篇小结与延伸阅读</span></span></a></li></ul></div></div><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a><p class="is-size-7"><span>&copy; 2026 wonderomg</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></p></div></div></div></div></footer></div><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-CN");</script><script>var IcarusThemeSettings = {
+            backgroundEffect: 'letter',
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script src="/js/column.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script src="/js/pjax.js" defer></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/js/lightgallery-all.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').each(function() {
+                    if (!$(this).data('lightGallery')) {
+                        $(this).lightGallery({
+                            selector: '.gallery-item',
+                            zoom: true,
+                            scale: 0.5,
+                            actualSize: true,
+                            fullScreen: true,
+                            autoplayControls: false,
+                            thumbnail: false,
+                            share: false
+                        });
+                    }
+                });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script src="/js/main.js" defer></script><script src="/js/bg-effect.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script src="/js/insight.js" defer></script><script>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script></body></html>

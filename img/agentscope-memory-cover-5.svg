@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1026"/>
+      <stop offset="52%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="accent5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="dots5" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.085)"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg5)"/>
+  <rect width="1400" height="600" fill="url(#dots5)"/>
+
+  <!-- Right-side Memory Compression + Structured POJO Panel -->
+  <rect x="816" y="76" width="510" height="448" rx="16" fill="rgba(15,23,42,0.9)" stroke="rgba(244,63,94,0.45)" stroke-width="1.5"/>
+  <text x="844" y="114" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">MEMORY TIERS + TYPED OUTPUT CONVERGENCE</text>
+
+  <!-- Tier 1 & 2 -->
+  <rect x="844" y="132" width="220" height="86" rx="10" fill="rgba(56,189,248,0.13)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="860" y="156" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">AutoContextMemory</text>
+  <text x="860" y="178" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">tokenRatio: 0.75</text>
+  <text x="860" y="198" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">摘要压缩 + 大报文卸载</text>
+
+  <rect x="1078" y="132" width="220" height="86" rx="10" fill="rgba(244,63,94,0.13)" stroke="#f43f5e" stroke-width="1.3"/>
+  <text x="1094" y="156" fill="#ffe4e6" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">LongTermMemory</text>
+  <text x="1094" y="178" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">Mem0 · STATIC / AGENT</text>
+  <text x="1094" y="198" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">跨会话长期语义召回</text>
+
+  <!-- Convergence Bridge -->
+  <line x1="1071" y1="224" x2="1071" y2="262" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="912" y="262" width="318" height="34" rx="17" fill="#881337" stroke="#fb7185" stroke-width="1.2"/>
+  <text x="1071" y="284" text-anchor="middle" fill="#ffe4e6" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">agent.call(msg, FaultReport.class)</text>
+
+  <!-- Structured Output POJO Box -->
+  <rect x="844" y="314" width="454" height="184" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
+  <text x="862" y="340" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">// msg.getStructuredData(FaultReport.class)</text>
+  <text x="862" y="366" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">{</text>
+  <text x="862" y="390" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  "severity": "P1",</text>
+  <text x="862" y="414" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  "service":  "order-service",</text>
+  <text x="862" y="438" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">  "rootCause": "t_order 全表扫描打满连接池",</text>
+  <text x="862" y="462" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">}</text>
+  <text x="862" y="486" fill="#34d399" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">✓ TOOL_CHOICE 强收敛 · 零正则解析 · 直供微服务</text>
+
+  <!-- Left Title Block -->
+  <rect x="88" y="106" width="268" height="38" rx="19" fill="rgba(244,63,94,0.18)" stroke="rgba(251,113,133,0.58)" stroke-width="1.5"/>
+  <text x="222" y="131" text-anchor="middle" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15" font-weight="700">AGENTSCOPE JAVA 2.0</text>
+
+  <text x="88" y="230" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="52" font-weight="800">记忆体系与输出收敛</text>
+  <text x="88" y="302" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="37" font-weight="700">上下文压缩 · 长期记忆 · 结构化输出</text>
+
+  <rect x="88" y="340" width="168" height="4" rx="2" fill="url(#accent5)"/>
+  <text x="88" y="390" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="21">AutoContextMemory · Mem0 跨会话召回 · getStructuredData()</text>
+
+  <rect x="88" y="446" width="124" height="38" rx="8" fill="#e11d48"/>
+  <text x="150" y="471" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700">第 05 篇</text>
+  <text x="230" y="471" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="17">Memory · Compression · Structured Output</text>
+</svg>

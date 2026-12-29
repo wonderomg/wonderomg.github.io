@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="tbg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1026"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#tbg5)"/>
+  <rect x="26" y="24" width="428" height="272" rx="14" fill="rgba(15,23,42,0.8)" stroke="rgba(251,113,133,0.36)" stroke-width="1.2"/>
+
+  <rect x="46" y="44" width="150" height="26" rx="13" fill="rgba(244,63,94,0.2)" stroke="rgba(251,113,133,0.58)" stroke-width="1"/>
+  <text x="121" y="61" text-anchor="middle" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">JAVA 2.0 · 05</text>
+
+  <text x="46" y="112" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="27" font-weight="800">记忆体系与输出收敛</text>
+  <text x="46" y="144" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">上下文压缩 + 强类型 POJO 输出</text>
+
+  <rect x="46" y="172" width="132" height="26" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="112" y="189" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">AutoContext</text>
+
+  <rect x="188" y="172" width="112" height="26" rx="6" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="1"/>
+  <text x="244" y="189" text-anchor="middle" fill="#ffe4e6" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">Mem0 长期</text>
+
+  <rect x="310" y="172" width="124" height="26" rx="6" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1"/>
+  <text x="372" y="189" text-anchor="middle" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">Structured</text>
+
+  <rect x="46" y="212" width="388" height="58" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.1"/>
+  <text x="60" y="234" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">agent.call(msg, FaultReport.class)</text>
+  <text x="60" y="256" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">长对话防爆窗 · 零正则强类型反序列化</text>
+</svg>

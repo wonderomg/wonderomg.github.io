@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="600" viewBox="0 0 1180 600">
+  <defs>
+    <linearGradient id="hdrSO5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrSO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="600" rx="16" fill="#0b1120"/>
+  <rect x="0" y="0" width="1180" height="64" rx="16" fill="url(#hdrSO5)"/>
+  <rect x="0" y="48" width="1180" height="16" fill="url(#hdrSO5)"/>
+  <text x="34" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">告别脆弱正则：Java 2.0 强类型结构化输出（Structured Output）收敛链路</text>
+  <text x="1146" y="40" text-anchor="end" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">call(msg, FaultReport.class)</text>
+
+  <!-- Step 1: Java POJO Definition -->
+  <rect x="30" y="88" width="322" height="346" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="46" y="104" width="104" height="24" rx="12" fill="#0284c7"/>
+  <text x="98" y="120" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">1. 定义 POJO</text>
+  <text x="162" y="121" fill="#e0f2fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">业务契约类</text>
+
+  <rect x="46" y="142" width="290" height="202" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="60" y="168" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">public class FaultReport {</text>
+  <text x="60" y="192" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  public String severity;</text>
+  <text x="60" y="216" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  public String serviceName;</text>
+  <text x="60" y="240" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  public String rootCause;</text>
+  <text x="60" y="264" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  public List&lt;String&gt; actions;</text>
+  <text x="60" y="294" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">  public FaultReport() {}</text>
+  <text x="60" y="318" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">}</text>
+
+  <rect x="46" y="360" width="290" height="54" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="60" y="383" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700">必记要求：提供无参构造函数</text>
+  <text x="60" y="403" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">Jackson 反序列化与 Schema 反射必需</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="352" y1="260" x2="390" y2="260" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrSO)"/>
+
+  <!-- Step 2: Framework Enforcement -->
+  <rect x="398" y="88" width="384" height="346" rx="12" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="414" y="104" width="118" height="24" rx="12" fill="#d97706"/>
+  <text x="473" y="120" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">2. 框架强收敛</text>
+  <text x="544" y="121" fill="#fef3c7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">ReAct 尾部收口</text>
+
+  <rect x="414" y="142" width="352" height="72" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="430" y="166" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="700">① 自动反射生成 JSON Schema</text>
+  <text x="430" y="190" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">绑定到内部结束工具 generate_response 入参</text>
+
+  <rect x="414" y="226" width="352" height="104" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="430" y="250" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="700">② 双模式驱动（StructuredOutputReminder）</text>
+  <text x="430" y="274" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.8">• TOOL_CHOICE（默认）：强约束单次收敛</text>
+  <text x="430" y="296" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.8">• PROMPT：兼容不支持 tool_choice 模型</text>
+  <text x="430" y="317" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">查完日志/慢SQL后自动按 Schema 收口交卷</text>
+
+  <rect x="414" y="342" width="352" height="72" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.1"/>
+  <text x="430" y="366" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="700">③ 校验不通过自动反馈自纠</text>
+  <text x="430" y="390" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">字段缺失或类型错误时写回报错让模型重填</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="782" y1="260" x2="820" y2="260" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrSO)"/>
+
+  <!-- Step 3: Downstream Microservice Consumption -->
+  <rect x="828" y="88" width="322" height="346" rx="12" fill="#111827" stroke="#10b981" stroke-width="1.6"/>
+  <rect x="844" y="104" width="114" height="24" rx="12" fill="#059669"/>
+  <text x="901" y="120" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">3. 强类型消费</text>
+  <text x="970" y="121" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">零解析直入业务</text>
+
+  <rect x="844" y="142" width="290" height="84" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="858" y="168" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">FaultReport report =</text>
+  <text x="858" y="190" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">  reply.getStructuredData(</text>
+  <text x="858" y="212" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">      FaultReport.class);</text>
+
+  <rect x="844" y="242" width="290" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="858" y="272" fill="#e0f2fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">→ 自动创建 Jira / 钉钉 P1 报警单</text>
+
+  <rect x="844" y="302" width="290" height="50" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1"/>
+  <text x="858" y="332" fill="#f3e8ff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">→ 写入 MySQL 故障复盘知识库表</text>
+
+  <rect x="844" y="362" width="290" height="52" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+  <text x="858" y="393" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">→ 触发审批流自动执行限流止血</text>
+
+  <!-- Bottom Comparison Strip -->
+  <rect x="30" y="454" width="1120" height="118" rx="12" fill="#111827" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="484" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700">为什么不直接写 Prompt“请只返回纯 JSON，不要带 ```json 标记”？</text>
+  <text x="52" y="514" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">✗ 手写 Prompt + JSON.parse：模型偶尔多吐一句“好的，以下是 JSON：”或少个逗号，下游微服务直接反序列化抛异常崩溃。</text>
+  <text x="52" y="544" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">✓ AgentScope call(msg, Class)：推理阶段照常自由调工具排障，收口阶段强制走 Schema 强校验并存进 Msg.metadata，零胶水零脆弱正则。</text>
+</svg>

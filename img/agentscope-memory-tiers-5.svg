@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+  <defs>
+    <linearGradient id="hdrMem5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <marker id="arrMem5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrRose5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="620" rx="16" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1180" height="66" rx="16" fill="url(#hdrMem5)"/>
+  <rect x="0" y="50" width="1180" height="16" fill="url(#hdrMem5)"/>
+  <text x="34" y="41" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="700">AgentScope Java 2.0：三层记忆体系与 AutoContextMemory 自动压缩/卸载架构</text>
+  <text x="1146" y="41" text-anchor="end" fill="#fda4af" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">io.agentscope.core.memory.*</text>
+
+  <!-- Layer 1: InMemoryMemory -->
+  <rect x="28" y="90" width="340" height="498" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="28" y="90" width="340" height="42" rx="12" fill="#f1f5f9"/>
+  <rect x="28" y="120" width="340" height="12" fill="#f1f5f9"/>
+  <text x="46" y="117" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">L1 · 基础短期记忆（InMemoryMemory）</text>
+
+  <rect x="46" y="150" width="304" height="106" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="62" y="175" fill="#0f172a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">进程内线性 List&lt;Msg&gt;</text>
+  <text x="62" y="199" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">逐轮追加：M0 → M1 → M2 → ...</text>
+  <text x="62" y="223" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">零外部依赖，适合 1~10 轮短任务</text>
+  <text x="62" y="245" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">类比：JVM 线程栈（随会话结束销毁）</text>
+
+  <rect x="46" y="274" width="304" height="142" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+  <text x="62" y="300" fill="#b91c1c" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700">长对话两大瓶颈：</text>
+  <text x="62" y="328" fill="#7f1d1d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">① 20 轮+ 或多轮查大日志后直接</text>
+  <text x="78" y="350" fill="#7f1d1d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">触发 Context Window 超限报错；</text>
+  <text x="62" y="378" fill="#7f1d1d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">② 跨会话失忆：明天再问同个服务</text>
+  <text x="78" y="400" fill="#7f1d1d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">的已知结论，全部从零重查。</text>
+
+  <rect x="46" y="434" width="304" height="134" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="62" y="460" fill="#1d4ed8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700">演进升级路线：</text>
+  <text x="62" y="488" fill="#1e3a8a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 解决单会话爆窗 → 升级 L2</text>
+  <text x="76" y="510" fill="#0369a1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">AutoContextMemory</text>
+  <text x="62" y="536" fill="#1e3a8a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 解决跨会话记忆 → 挂载 L3</text>
+  <text x="76" y="556" fill="#be123c" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">LongTermMemory (Mem0)</text>
+
+  <!-- Layer 2: AutoContextMemory -->
+  <rect x="406" y="90" width="368" height="498" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="406" y="90" width="368" height="42" rx="12" fill="#0284c7"/>
+  <rect x="406" y="120" width="368" height="12" fill="#0284c7"/>
+  <text x="424" y="117" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">L2 · 智能压缩记忆（AutoContextMemory）</text>
+
+  <rect x="424" y="150" width="332" height="102" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="440" y="174" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">触发水位线（AutoContextConfig）</text>
+  <text x="440" y="198" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">tokens &gt;= maxToken × tokenRatio (0.75)</text>
+  <text x="440" y="220" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">OR messages &gt;= msgThreshold (50)</text>
+  <text x="440" y="241" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">达到阈值后自动触发渐进式上下文瘦身</text>
+
+  <rect x="424" y="268" width="332" height="114" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="440" y="292" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">策略 A · 大工具报文卸载（Offload）</text>
+  <text x="440" y="316" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">超长工具输出移出活跃上下文存储，</text>
+  <text x="440" y="338" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">仅在历史里保留精简预览 + 引用标记，</text>
+  <text x="440" y="362" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">避免 10KB 旧日志在后续轮次反复重发！</text>
+
+  <rect x="424" y="398" width="332" height="170" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="440" y="422" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">策略 B · 滚动摘要 + lastKeep 保护区</text>
+  <rect x="440" y="438" width="142" height="58" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="511" y="462" text-anchor="middle" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700">早期历史消息</text>
+  <text x="511" y="482" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">LLM 压缩为摘要</text>
+
+  <rect x="594" y="438" width="146" height="58" rx="6" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="667" y="462" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700">最近 lastKeep 条</text>
+  <text x="667" y="482" text-anchor="middle" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">原样保留不压缩</text>
+
+  <text x="440" y="524" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">既守住最近几轮精准细节（含工具配对），</text>
+  <text x="440" y="546" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">又把远古对话压成百字精炼摘要。</text>
+
+  <!-- Layer 3: LongTermMemory -->
+  <rect x="812" y="90" width="340" height="498" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="812" y="90" width="340" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="812" y="120" width="340" height="12" fill="#fff1f2"/>
+  <text x="830" y="117" fill="#9f1239" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700">L3 · 跨会话长期记忆（LongTermMemory）</text>
+
+  <rect x="830" y="150" width="304" height="92" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2"/>
+  <text x="846" y="174" fill="#be123c" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Mem0LongTermMemory</text>
+  <text x="846" y="198" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">按 userId + agentName 多租户隔离</text>
+  <text x="846" y="222" fill="#64748b" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">record(msgs) 提炼事实 · retrieve(msg)</text>
+
+  <text x="830" y="270" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700">三种控制模式（LongTermMemoryMode）</text>
+
+  <rect x="830" y="286" width="304" height="84" rx="8" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="846" y="309" fill="#0369a1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">STATIC_CONTROL（框架托管）</text>
+  <text x="846" y="331" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">推理前自动检索、回复后自动记录</text>
+  <text x="846" y="353" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">延迟可预测，不增加模型工具轮次</text>
+
+  <rect x="830" y="384" width="304" height="84" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="846" y="407" fill="#b45309" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">AGENT_CONTROL（模型自主）</text>
+  <text x="846" y="429" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">暴露记忆工具，由模型决定何时存取</text>
+  <text x="846" y="451" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">噪音更低，适合高价值经验沉淀</text>
+
+  <rect x="830" y="482" width="304" height="86" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="846" y="505" fill="#047857" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">BOTH（混合双开）</text>
+  <text x="846" y="527" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">既有基础自动召回，又允许模型主动</text>
+  <text x="846" y="549" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">深度追查历史排障档案</text>
+
+  <!-- Connecting Arrows -->
+  <line x1="368" y1="330" x2="402" y2="330" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrMem5)"/>
+  <line x1="774" y1="330" x2="808" y2="330" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#arrRose5)"/>
+</svg>
