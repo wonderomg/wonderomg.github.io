@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f1d"/>
+      <stop offset="52%" stop-color="#132238"/>
+      <stop offset="100%" stop-color="#0f3d3e"/>
+    </linearGradient>
+    <linearGradient id="accent6" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="dots6" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.085)"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg6)"/>
+  <rect width="1400" height="600" fill="url(#dots6)"/>
+
+  <!-- Right-side Controllability & Guardrail Panel -->
+  <rect x="810" y="74" width="516" height="452" rx="16" fill="rgba(15,23,42,0.92)" stroke="rgba(245,158,11,0.45)" stroke-width="1.5"/>
+  <text x="838" y="112" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">HOOK AOP · REALTIME STEERING · HITL GUARDRAIL</text>
+
+  <!-- Hook Intercept Box -->
+  <rect x="838" y="130" width="224" height="90" rx="10" fill="rgba(56,189,248,0.13)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="854" y="155" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Hook Lifecycle AOP</text>
+  <text x="854" y="177" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">priority: 10 → 50 → 100</text>
+  <text x="854" y="199" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">敏感脱敏 · 参数改写 · 审计</text>
+
+  <!-- Realtime Interrupt Box -->
+  <rect x="1076" y="130" width="222" height="90" rx="10" fill="rgba(16,185,129,0.13)" stroke="#10b981" stroke-width="1.3"/>
+  <text x="1092" y="155" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Realtime Interrupt</text>
+  <text x="1092" y="177" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">AgentRun.interrupt(msg)</text>
+  <text x="1092" y="199" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">协作检查点急停 · 不毁记忆</text>
+
+  <!-- HITL Bridge -->
+  <line x1="1068" y1="226" x2="1068" y2="262" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="896" y="262" width="344" height="34" rx="17" fill="#78350f" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="1068" y="284" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">PostReasoningEvent → e.stopAgent()</text>
+
+  <!-- Approval Card -->
+  <rect x="838" y="314" width="460" height="186" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="856" y="340" fill="#fbbf24" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">⚠ HIGH-RISK TOOL INTERCEPTED</text>
+  <text x="856" y="366" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5">tool:  killSlowQuery(pid=84921)</text>
+  <text x="856" y="390" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">reason: REASONING_STOP_REQUESTED</text>
+
+  <!-- Approve / Reject Pills -->
+  <rect x="856" y="408" width="200" height="36" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="956" y="431" text-anchor="middle" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="700">✓ 批准执行 → 继续推理</text>
+
+  <rect x="1074" y="408" width="206" height="36" rx="8" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.2"/>
+  <text x="1177" y="431" text-anchor="middle" fill="#fda4af" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="700">✕ 拒绝 → 回传安全替代</text>
+
+  <text x="856" y="476" fill="#34d399" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">✓ 高危写操作必经人工审批 · 拒绝不炸会话</text>
+
+  <!-- Left Title Block -->
+  <rect x="88" y="104" width="268" height="38" rx="19" fill="rgba(245,158,11,0.18)" stroke="rgba(251,191,36,0.58)" stroke-width="1.5"/>
+  <text x="222" y="129" text-anchor="middle" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15" font-weight="700">AGENTSCOPE JAVA 2.0</text>
+
+  <text x="88" y="228" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="52" font-weight="800">生产级可控性实战</text>
+  <text x="88" y="300" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="37" font-weight="700">Hook 切面 · 实时打断 · 人工审批</text>
+
+  <rect x="88" y="338" width="168" height="4" rx="2" fill="url(#accent6)"/>
+  <text x="88" y="388" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="21">HookEvent 优先级链 · AgentRun 急停 · HITL 暂停恢复</text>
+
+  <rect x="88" y="446" width="124" height="38" rx="8" fill="#d97706"/>
+  <text x="150" y="471" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700">第 06 篇</text>
+  <text x="230" y="471" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="17">Hook AOP · Steering · Human-in-the-Loop</text>
+</svg>

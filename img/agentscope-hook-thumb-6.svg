@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="tbg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f1d"/>
+      <stop offset="55%" stop-color="#132238"/>
+      <stop offset="100%" stop-color="#0f3d3e"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#tbg6)"/>
+  <rect x="26" y="24" width="428" height="272" rx="14" fill="rgba(15,23,42,0.82)" stroke="rgba(251,191,36,0.38)" stroke-width="1.2"/>
+
+  <rect x="46" y="44" width="150" height="26" rx="13" fill="rgba(245,158,11,0.2)" stroke="rgba(251,191,36,0.58)" stroke-width="1"/>
+  <text x="121" y="61" text-anchor="middle" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12" font-weight="700">JAVA 2.0 · 06</text>
+
+  <text x="46" y="112" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="27" font-weight="800">生产级可控性实战</text>
+  <text x="46" y="144" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600">Hook 切面 + 实时打断 + HITL</text>
+
+  <rect x="46" y="172" width="124" height="26" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="108" y="189" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">Hook AOP</text>
+
+  <rect x="180" y="172" width="122" height="26" rx="6" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1"/>
+  <text x="241" y="189" text-anchor="middle" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">Interrupt</text>
+
+  <rect x="312" y="172" width="122" height="26" rx="6" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="373" y="189" text-anchor="middle" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">HITL 审批</text>
+
+  <rect x="46" y="212" width="388" height="58" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="60" y="234" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">PostReasoningEvent → e.stopAgent()</text>
+  <text x="60" y="256" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">脱敏拦截 · 安全急停 · 高危操作人工确认</text>
+</svg>
