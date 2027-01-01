@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540">
+  <defs>
+    <linearGradient id="tcpHdr1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <marker id="arrR1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrL1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="540" rx="14" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1000" height="60" rx="14" fill="url(#tcpHdr1)"/>
+  <rect x="0" y="44" width="1000" height="16" fill="url(#tcpHdr1)"/>
+  <text x="32" y="38" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700">TCP 三次握手建立连接示意图（Three-Way Handshake）</text>
+
+  <!-- Client & Server Headers -->
+  <rect x="140" y="82" width="180" height="44" rx="10" fill="#2563eb"/>
+  <text x="230" y="110" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="16" font-weight="700">Client（客户端）</text>
+
+  <rect x="680" y="82" width="180" height="44" rx="10" fill="#059669"/>
+  <text x="770" y="110" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="16" font-weight="700">Server（服务端）</text>
+
+  <!-- Lifelines -->
+  <line x1="230" y1="126" x2="230" y2="504" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <line x1="770" y1="126" x2="770" y2="504" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/>
+
+  <!-- Initial States -->
+  <rect x="34" y="138" width="172" height="32" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="120" y="159" text-anchor="middle" fill="#334155" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">CLOSED</text>
+
+  <rect x="794" y="138" width="172" height="32" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="880" y="159" text-anchor="middle" fill="#047857" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">LISTEN</text>
+
+  <!-- Handshake 1 (label cleanly above unbroken arrow) -->
+  <rect x="330" y="166" width="340" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="500" y="185" text-anchor="middle" fill="#1d4ed8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">① SYN = 1, seq = x</text>
+  <text x="500" y="202" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">客户端请求建立连接（携带初始序列号 x）</text>
+  <line x1="236" y1="220" x2="760" y2="236" stroke="#2563eb" stroke-width="3" marker-end="url(#arrR1)"/>
+
+  <rect x="34" y="204" width="172" height="34" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.3"/>
+  <text x="120" y="226" text-anchor="middle" fill="#1d4ed8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">SYN_SENT</text>
+
+  <rect x="794" y="220" width="172" height="34" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="880" y="242" text-anchor="middle" fill="#b45309" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">SYN_RCVD</text>
+
+  <!-- Handshake 2 -->
+  <rect x="316" y="264" width="368" height="42" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="500" y="283" text-anchor="middle" fill="#047857" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">② SYN = 1, ACK = 1, seq = y, ack = x + 1</text>
+  <text x="500" y="300" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">服务端同意连接，确认 x 并发送自己的序列号 y</text>
+  <line x1="764" y1="318" x2="240" y2="334" stroke="#059669" stroke-width="3" marker-end="url(#arrL1)"/>
+
+  <!-- Handshake 3 -->
+  <rect x="326" y="362" width="348" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="500" y="381" text-anchor="middle" fill="#1d4ed8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">③ ACK = 1, seq = x + 1, ack = y + 1</text>
+  <text x="500" y="398" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">客户端确认收到 y，双方确认双向收发能力正常</text>
+  <line x1="236" y1="416" x2="760" y2="432" stroke="#2563eb" stroke-width="3" marker-end="url(#arrR1)"/>
+
+  <!-- Established States -->
+  <rect x="34" y="398" width="172" height="36" rx="8" fill="#059669"/>
+  <text x="120" y="421" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">ESTABLISHED</text>
+
+  <rect x="794" y="414" width="172" height="36" rx="8" fill="#059669"/>
+  <text x="880" y="437" text-anchor="middle" fill="#ffffff" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">ESTABLISHED</text>
+
+  <!-- Data Transfer Banner -->
+  <rect x="276" y="472" width="448" height="42" rx="10" fill="#0f172a"/>
+  <text x="500" y="498" text-anchor="middle" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700">⇄ 连接建立完成，双方开始全双工数据读写 ⇄</text>
+</svg>
