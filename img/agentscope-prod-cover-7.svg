@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d1f"/>
+      <stop offset="50%" stop-color="#172042"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent7" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <pattern id="dots7" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.085)"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="600" fill="url(#bg7)"/>
+  <rect width="1400" height="600" fill="url(#dots7)"/>
+
+  <!-- Right-side Production Deployment Blueprint Panel -->
+  <rect x="808" y="72" width="518" height="456" rx="16" fill="rgba(15,23,42,0.92)" stroke="rgba(56,189,248,0.48)" stroke-width="1.5"/>
+  <text x="836" y="110" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">ENTERPRISE PRODUCTION BLUEPRINT · JAVA 2.0</text>
+
+  <!-- 2x2 Pillars -->
+  <rect x="836" y="128" width="224" height="94" rx="10" fill="rgba(56,189,248,0.13)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="852" y="153" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">Session StateStore</text>
+  <text x="852" y="176" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">Redis / MySQL / JSON</text>
+  <text x="852" y="199" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">多副本无状态 · 断点续聊</text>
+
+  <rect x="1074" y="128" width="224" height="94" rx="10" fill="rgba(16,185,129,0.13)" stroke="#10b981" stroke-width="1.3"/>
+  <text x="1090" y="153" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">OtelTracingMiddleware</text>
+  <text x="1090" y="176" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">OTLP · Reactor Context</text>
+  <text x="1090" y="199" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">SkyWalking / Jaeger / Langfuse</text>
+
+  <rect x="836" y="238" width="224" height="94" rx="10" fill="rgba(139,92,246,0.14)" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="852" y="263" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">HarnessAgent Sandbox</text>
+  <text x="852" y="286" fill="#c4b5fd" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">DockerFilesystemSpec</text>
+  <text x="852" y="309" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">容器级隔离 · 跨轮状态快照</text>
+
+  <rect x="1074" y="238" width="224" height="94" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="1090" y="263" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">A2A + Nacos Mesh</text>
+  <text x="1090" y="286" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">/.well-known/agent-card</text>
+  <text x="1090" y="309" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">跨团队 Agent 服务注册发现</text>
+
+  <!-- Bottom Lifecycle Summary -->
+  <rect x="836" y="352" width="462" height="150" rx="10" fill="#0f172a" stroke="rgba(16,185,129,0.5)" stroke-width="1.3"/>
+  <text x="854" y="380" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">// Spring Boot 3 WebFlux + K8s Go-Live Ready</text>
+  <text x="854" y="408" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">Singleton : Model · MCP · SessionStore · OTel</text>
+  <text x="854" y="434" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">PerSession: ReActAgent · AutoContext · RuntimeCtx</text>
+  <text x="854" y="460" fill="#c4b5fd" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">Cluster   : Redis Lock + Pub/Sub Interrupt</text>
+  <text x="854" y="488" fill="#34d399" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">✓ 7 篇完整闭环 · 从 ReAct 原理直达 K8s 生产集群</text>
+
+  <!-- Left Title Block -->
+  <rect x="88" y="102" width="292" height="38" rx="19" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.55)" stroke-width="1.5"/>
+  <text x="234" y="127" text-anchor="middle" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="15" font-weight="700">AGENTSCOPE JAVA 2.0 · FINALE</text>
+
+  <text x="88" y="228" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="52" font-weight="800">生产上线终极架构</text>
+  <text x="88" y="300" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="36" font-weight="700">Session 持久化 · OTel · Harness · A2A</text>
+
+  <rect x="88" y="338" width="184" height="4" rx="2" fill="url(#accent7)"/>
+  <text x="88" y="388" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="21">Redis 断点续聊 · 全链路追踪 · 容器沙箱 · 微服务集群部署</text>
+
+  <rect x="88" y="446" width="154" height="38" rx="8" fill="#0284c7"/>
+  <text x="165" y="471" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700">第 07 篇 · 收官</text>
+  <text x="260" y="471" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="17">Session · OTel · HarnessAgent · A2A</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="580" viewBox="0 0 1160 580">
+  <defs>
+    <linearGradient id="pbg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f1d"/>
+      <stop offset="100%" stop-color="#172042"/>
+    </linearGradient>
+    <marker id="pC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="pG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="pY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="580" rx="16" fill="url(#pbg7)"/>
+  <text x="40" y="48" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="800">AgentScope Java 2.0 企业级微服务生产部署全景蓝图</text>
+  <text x="40" y="74" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">Spring Boot 3 WebFlux 无状态集群 · 单例共享 vs 会话隔离 · HarnessAgent 沙箱 · Nacos MCP &amp; A2A 服务网格</text>
+
+  <!-- Layer 1: Gateway & Clients -->
+  <rect x="40" y="96" width="1080" height="68" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="62" y="124" fill="#e0f2fe" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700">入口网关层（API Gateway / Ingress）</text>
+  <text x="62" y="148" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12">SSE 流式对话 (/api/ops/stream)  |  实时急停 (/steer)  |  HITL 审批回调  |  A2A 标准端点 (/.well-known/agent-card.json)</text>
+
+  <line x1="580" y1="166" x2="580" y2="192" stroke="#38bdf8" stroke-width="2" marker-end="url(#pC)"/>
+
+  <!-- Layer 2: Stateless Spring Boot 3 WebFlux Pod Cluster -->
+  <rect x="40" y="196" width="1080" height="214" rx="14" fill="rgba(15,23,42,0.85)" stroke="rgba(16,185,129,0.5)" stroke-width="1.5"/>
+  <text x="62" y="224" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">Spring Boot 3 + WebFlux 无状态应用 Pod 集群（水平扩缩容 · 全程非阻塞 Reactor）</text>
+
+  <!-- Left inside Pod: Singleton Beans -->
+  <rect x="62" y="240" width="336" height="150" rx="10" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="80" y="264" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">全局单例 @Bean（线程安全复用）</text>
+  <text x="80" y="289" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• DashScopeChatModel / OpenAIChatModel</text>
+  <text x="80" y="311" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• McpClientWrapper 连接池 (Streamable HTTP)</text>
+  <text x="80" y="333" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• OtelTracingMiddleware + 无状态脱敏 Hook</text>
+  <text x="80" y="355" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• RedisSessionStore / A2aAgent 客户端</text>
+  <text x="80" y="378" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">✓ @PreDestroy 优雅释放 MCP 连接与 OTel 刷盘</text>
+
+  <!-- Center inside Pod: Per-Session Factory -->
+  <rect x="414" y="240" width="356" height="150" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="432" y="264" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">按会话隔离装配（Per-Session / Request）</text>
+  <text x="432" y="289" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• ReActAgent 实例（独占内存与迭代计数）</text>
+  <text x="432" y="311" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• AutoContextMemory（独立上下文与压缩态）</text>
+  <text x="432" y="333" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• RuntimeContext（当前 userId / tenantId）</text>
+  <text x="432" y="355" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• 动态 Meta-Tool Toolkit（独立分组激活态）</text>
+  <text x="432" y="378" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">✓ 绝不把 ReActAgent 声明成单例 @Bean！</text>
+
+  <!-- Right inside Pod: HarnessAgent Sandbox -->
+  <rect x="786" y="240" width="312" height="150" rx="10" fill="rgba(139,92,246,0.14)" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="804" y="264" fill="#ddd6fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">进阶重任务：HarnessAgent</text>
+  <text x="804" y="289" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• DockerFilesystemSpec 容器沙箱</text>
+  <text x="804" y="311" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• IsolationScope.SESSION / USER</text>
+  <text x="804" y="333" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• SandboxStateStore 跨轮文件恢复</text>
+  <text x="804" y="355" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• 声明式 ALLOW / DENY / ASK 权限</text>
+  <text x="804" y="378" fill="#c4b5fd" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">适合跑脚本分析堆栈 / 自动生成修复 PR</text>
+
+  <!-- Arrows down to Infra Layer -->
+  <line x1="205" y1="412" x2="205" y2="442" stroke="#10b981" stroke-width="2" marker-end="url(#pG)"/>
+  <line x1="580" y1="412" x2="580" y2="442" stroke="#f59e0b" stroke-width="2" marker-end="url(#pY)"/>
+  <line x1="940" y1="412" x2="940" y2="442" stroke="#38bdf8" stroke-width="2" marker-end="url(#pC)"/>
+
+  <!-- Layer 3: Enterprise Infrastructure -->
+  <rect x="40" y="446" width="336" height="106" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.3"/>
+  <text x="60" y="474" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">状态与记忆基础设施</text>
+  <text x="60" y="499" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• Redis（Session + 互斥锁 + 中断广播）</text>
+  <text x="60" y="522" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• MySQL 审计 + 内网自托管 Mem0</text>
+  <text x="60" y="542" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.8">Pod 随时重启扩容，上下文零丢失</text>
+
+  <rect x="394" y="446" width="372" height="106" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="414" y="474" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">治理与服务发现（Nacos + A2A + MCP）</text>
+  <text x="414" y="499" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• Nacos MCP 注册中心（工具动态发现）</text>
+  <text x="414" y="522" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• Nacos A2A 网关（跨团队 Agent 互联）</text>
+  <text x="414" y="542" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.8">告别硬编码 URL，原生融入 Spring Cloud</text>
+
+  <rect x="784" y="446" width="336" height="106" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="804" y="474" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">可观测与大模型网关</text>
+  <text x="804" y="499" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• OTLP → SkyWalking / Jaeger / Langfuse</text>
+  <text x="804" y="522" fill="#cbd5e1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">• 大模型路由网关（主备降级 + 限流计费）</text>
+  <text x="804" y="542" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.8">单次排查耗时、Token 账单全链路透明</text>
+</svg>

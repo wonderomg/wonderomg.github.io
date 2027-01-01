@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><script>(function(){try{var t=localStorage.getItem("icarus-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><meta><title>AgentScope ReAct实践(7)-生产上线终极架构：Session持久化、OTel全链路可观测与Harness/A2A部署 - WONDEROMG</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="WONDEROMG"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WONDEROMG"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="🚀走到第 7 篇，也是整个 AgentScope Java 2.0 ReAct 实战系列 的收官终极篇！前六篇我们把一台生产级排障智能体 OpsBot 的大脑（ReAct）、骨骼（Msg &amp;#x2F; Formatter）、手脚（Toolkit &amp;#x2F; MCP &amp;#x2F; Meta-Tool）、记忆（AutoContextMemory &amp;#x2F; Mem0）和刹车系统（Hook &amp;#x2F; interrupt() &amp;#x2F; HITL 审批"><meta property="og:type" content="blog"><meta property="og:title" content="WONDEROMG"><meta property="og:url" content="https://wonderomg.github.io/2027/01/01/AgentScope%E5%AE%9E%E8%B7%B57-%E7%94%9F%E4%BA%A7%E4%B8%8A%E7%BA%BF%E7%BB%88%E6%9E%81%E6%9E%B6%E6%9E%84Session%E6%8C%81%E4%B9%85%E5%8C%96%E5%8F%AF%E8%A7%82%E6%B5%8B%E4%B8%8EA2A%E9%83%A8%E7%BD%B2/"><meta property="og:site_name" content="WONDEROMG"><meta property="og:description" content="🚀走到第 7 篇，也是整个 AgentScope Java 2.0 ReAct 实战系列 的收官终极篇！前六篇我们把一台生产级排障智能体 OpsBot 的大脑（ReAct）、骨骼（Msg &amp;#x2F; Formatter）、手脚（Toolkit &amp;#x2F; MCP &amp;#x2F; Meta-Tool）、记忆（AutoContextMemory &amp;#x2F; Mem0）和刹车系统（Hook &amp;#x2F; interrupt() &amp;#x2F; HITL 审批"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://wonderomg.github.io/img/agentscope-prod-cover-7.svg"><meta property="article:published_time" content="2027-01-01T12:26:00.000Z"><meta property="article:modified_time" content="2027-01-01T12:26:00.000Z"><meta property="article:author" content="wonderomg"><meta property="article:tag" content="agentscope"><meta property="article:tag" content="ReAct"><meta property="article:tag" content="Java"><meta property="article:tag" content="AI Agent"><meta property="article:tag" content="OpenTelemetry"><meta property="article:tag" content="A2A"><meta property="twitter:card" content="summary"><meta property="twitter:image" content="/img/agentscope-prod-cover-7.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://wonderomg.github.io/2027/01/01/AgentScope%E5%AE%9E%E8%B7%B57-%E7%94%9F%E4%BA%A7%E4%B8%8A%E7%BA%BF%E7%BB%88%E6%9E%81%E6%9E%B6%E6%9E%84Session%E6%8C%81%E4%B9%85%E5%8C%96%E5%8F%AF%E8%A7%82%E6%B5%8B%E4%B8%8EA2A%E9%83%A8%E7%BD%B2/"},"headline":"AgentScope ReAct实践(7)-生产上线终极架构：Session持久化、OTel全链路可观测与Harness/A2A部署","image":[],"datePublished":"2027-01-01T12:26:00.000Z","dateModified":"2027-01-01T12:26:00.000Z","author":{"@type":"Person","name":"wonderomg"},"publisher":{"@type":"Organization","name":"WONDEROMG","logo":{"@type":"ImageObject","url":"https://wonderomg.github.io/img/logo.svg"}},"description":"🚀走到第 7 篇，也是整个 AgentScope Java 2.0 ReAct 实战系列 的收官终极篇！前六篇我们把一台生产级排障智能体 OpsBot 的大脑（ReAct）、骨骼（Msg &#x2F; Formatter）、手脚（Toolkit &#x2F; MCP &#x2F; Meta-Tool）、记忆（AutoContextMemory &#x2F; Mem0）和刹车系统（Hook &#x2F; interrupt() &#x2F; HITL 审批"}</script><link rel="canonical" href="https://wonderomg.github.io/2027/01/01/AgentScope%E5%AE%9E%E8%B7%B57-%E7%94%9F%E4%BA%A7%E4%B8%8A%E7%BA%BF%E7%BB%88%E6%9E%81%E6%9E%B6%E6%9E%84Session%E6%8C%81%E4%B9%85%E5%8C%96%E5%8F%AF%E8%A7%82%E6%B5%8B%E4%B8%8EA2A%E9%83%A8%E7%BD%B2/"><link rel="alternate" href="/rss2.xml" title="WONDEROMG" type="application/atom+xml"><link rel="icon" href="/img/favicon.svg"><link rel="dns-prefetch" href="https://giscus.app"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.2/css/all.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@9.12.0/styles/atom-one-light.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link rel="stylesheet" href="/css/default.css"><!--!--><style>html:not(.icarus-animated) body>.footer,html:not(.icarus-animated) body>.navbar,html:not(.icarus-animated) body>.section,html:not(.icarus-animated) #pjax-container>.footer,html:not(.icarus-animated) #pjax-container>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/css/justifiedGallery.min.css"><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/pace-js@1.0.2/pace.min.js"></script><!--!--><!--!--><meta name="generator" content="Hexo 5.4.0"></head><body class="is-2-column"><canvas id="bg-effect-canvas" aria-hidden="true"></canvas><nav class="navbar navbar-main"><div class="container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a></div><div class="navbar-end"><a class="navbar-item catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a><a class="navbar-item bg-effect-toggle" id="bg-effect-toggle" title="切换交互背景" aria-label="切换交互背景" href="javascript:;"><i class="fas fa-font"></i></a><a class="navbar-item theme-toggle" id="theme-toggle" title="切换深浅色模式" aria-label="切换深浅色模式" href="javascript:;"><i class="fas fa-moon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></div></div></div></nav><div id="pjax-container" data-body-class="is-2-column"><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="/img/agentscope-prod-cover-7.svg" alt="AgentScope ReAct实践(7)-生产上线终极架构：Session持久化、OTel全链路可观测与Harness/A2A部署"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><a class="link-muted" href="/categories/agentscope/">agentscope</a></span><span class="level-item">29 分钟读完 (大约4275个字)</span><span class="level-item article-publish-date-inline"><i class="far fa-calendar-alt mr-1"></i><span>发布于 </span><time dateTime="2027-01-01T12:26:00.000Z" title="2027/1/1 20:26:00">2027-01-01</time></span></div></div><h1 class="title is-3 is-size-4-mobile">AgentScope ReAct实践(7)-生产上线终极架构：Session持久化、OTel全链路可观测与Harness/A2A部署</h1><div class="content"><p>🚀走到第 7 篇，也是整个 <strong>AgentScope Java 2.0 ReAct 实战系列</strong> 的<strong>收官终极篇</strong>！前六篇我们把一台生产级排障智能体 <code>OpsBot</code> 的大脑（ReAct）、骨骼（<code>Msg</code> / <code>Formatter</code>）、手脚（<code>Toolkit</code> / MCP / <code>Meta-Tool</code>）、记忆（<code>AutoContextMemory</code> / Mem0）和刹车系统（<code>Hook</code> / <code>interrupt()</code> / HITL 审批）全部造好了。但从“本地 IDEA 跑通”到“丢进 Kubernetes 多副本集群扛住真实流量”，还差最后四块决定生死的拼图：<strong>Pod 重启与多副本负载均衡怎么不丢会话（<code>Session</code> 持久化）？线上接口变慢、Token 暴涨怎么进 SkyWalking / Langfuse 查链路（OpenTelemetry）？想让 Agent 在容器里安全跑脚本诊断怎么隔离（<code>HarnessAgent</code>）？以及怎么把 <code>OpsBot</code> 作为标准服务暴露给公司其他团队的 Agent 调用（A2A 协议）？</strong> 今天一篇全部收口！</p>
+<span id="more"></span>
+
+<p><strong>系列往期文章：</strong></p>
+<ul>
+<li><a href="/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/">(1) 核心概念全景与底层循环拆解</a></li>
+<li><a href="/2026/12/13/AgentScope%E5%AE%9E%E8%B7%B52-Java2.0%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E6%9C%80%E5%B0%8F%E9%97%AD%E7%8E%AF%E4%B8%8EStudio%E6%8A%93%E5%8C%85/">(2) Java 2.0 环境搭建、最小闭环实战与 AgentScope Studio 可视化抓包</a></li>
+<li><a href="/2026/12/20/AgentScope%E5%AE%9E%E8%B7%B53-Msg%E6%B6%88%E6%81%AF%E7%A7%AF%E6%9C%A8%E4%B8%8EFormatter%E6%96%B9%E8%A8%80%E6%9C%BA%E5%88%B6/">(3) <code>Msg</code> 消息积木与 <code>Formatter</code> 方言机制：为什么多 Agent 一群聊就乱？</a></li>
+<li><a href="/2026/12/27/AgentScope%E5%AE%9E%E8%B7%B54-Toolkit%E5%B7%A5%E7%A8%8B%E5%8C%96%E4%B8%8EMCP%E5%8F%8AMetaTool%E5%8A%A8%E6%80%81%E6%8C%82%E8%BD%BD/">(4) <code>Toolkit</code> 工程化：自定义异步工具、MCP 接入与 <code>Meta-Tool</code> 动态挂载</a></li>
+<li><a href="/2026/12/29/AgentScope%E5%AE%9E%E8%B7%B55-%E8%AE%B0%E5%BF%86%E4%BD%93%E7%B3%BB%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">(5) 记忆体系与输出收敛：上下文压缩、长期记忆与强类型结构化输出</a></li>
+<li><a href="/2026/12/31/AgentScope%E5%AE%9E%E8%B7%B56-%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%8F%AF%E6%8E%A7%E6%80%A7Hook%E5%88%87%E9%9D%A2%E5%AE%9E%E6%97%B6%E6%89%93%E6%96%AD%E4%B8%8E%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%89%B9/">(6) 生产级可控性：<code>Hook</code> 切面拦截、实时打断与 Human-in-the-Loop 人工审批</a></li>
+</ul>
+<hr>
+<h1 id="一、多副本无状态部署的基石：Session-持久化与断点续聊"><a href="#一、多副本无状态部署的基石：Session-持久化与断点续聊" class="headerlink" title="一、多副本无状态部署的基石：Session 持久化与断点续聊"></a>一、多副本无状态部署的基石：<code>Session</code> 持久化与断点续聊</h1><p>很多团队把 Spring Boot + AgentScope 服务发到 K8s 上开 3 个副本后，用户反馈最多的诡异 Bug 就是：<strong>“刚才聊到一半，刷新一下页面或者刚发版重启，Agent 突然把我前面说的话全忘了！”</strong></p>
+<p>根因非常简单：<code>InMemoryMemory</code> 和 <code>AutoContextMemory</code> 默认只在当前 JVM 内存里活着。第 1 轮请求打到 Pod-A，第 2 轮请求被负载均衡打到 Pod-B，Pod-B 的内存里根本没有这场对话。</p>
+<p>AgentScope Java 2.0 通过 <strong><code>StateModule</code> + <code>Session</code></strong> 把“组件初始化”和“运行时状态”彻底解耦。先看 Session 持久化与下一节 OpenTelemetry 全链路追踪的协同全景图（点击图片可放大并支持触控板跟手缩放）：</p>
+<p><img src="/img/agentscope-session-otel-7.svg" alt="Session 状态持久化断点续聊 + OpenTelemetry 全链路可观测闭环"></p>
+<h3 id="1-三行标准闭环：loadIfExists-→-call-→-saveTo"><a href="#1-三行标准闭环：loadIfExists-→-call-→-saveTo" class="headerlink" title="1. 三行标准闭环：loadIfExists → call → saveTo"></a>1. 三行标准闭环：<code>loadIfExists</code> → <code>call</code> → <code>saveTo</code></h3><p>在 AgentScope Java 2.0 里，无论是单个 <code>ReActAgent</code> 还是组合了多个组件的复杂状态，都遵循同一套 <code>load → run → save</code> 契约：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.wonderomg.agentscope.prod;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.ReActAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.memory.InMemoryMemory;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.message.Msg;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.message.MsgRole;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.session.JsonSession;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.session.Session;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.session.SessionManager;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.nio.file.Path;</span><br><span class="line"><span class="keyword">import</span> java.time.Duration;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">SessionPersistenceDemo</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> Msg <span class="title">chatWithSession</span><span class="params">(ReActAgent opsBot, InMemoryMemory memory, String sessionId, String question)</span> </span>&#123;</span><br><span class="line">        <span class="comment">// 本地/单节点推荐 JsonSession：按 &#123;sessionId&#125;/&#123;key&#125;.json 与 .jsonl 落盘，重启不丢</span></span><br><span class="line">        <span class="comment">// K8s 多副本生产集群直接替换为 RedisAgentStateStore / MysqlAgentStateStore 即可！</span></span><br><span class="line">        Session session = <span class="keyword">new</span> JsonSession(Path.of(<span class="string">&quot;/var/data/agentscope/sessions&quot;</span>));</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 1. 统一托管 Agent 与 Memory 多个 StateModule 组件</span></span><br><span class="line">        SessionManager manager = SessionManager.forSessionId(sessionId)</span><br><span class="line">                .withSession(session)</span><br><span class="line">                .addComponent(opsBot)</span><br><span class="line">                .addComponent(memory);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 若历史会话存在则无感恢复（首次新会话自动跳过，不抛异常）</span></span><br><span class="line">        manager.loadIfExists();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 正常执行本轮 ReAct 推理与工具调用</span></span><br><span class="line">        Msg userMsg = Msg.builder()</span><br><span class="line">                .name(<span class="string">&quot;oncall-engineer&quot;</span>)</span><br><span class="line">                .role(MsgRole.USER)</span><br><span class="line">                .textContent(question)</span><br><span class="line">                .build();</span><br><span class="line">        Msg reply = opsBot.call(userMsg).block(Duration.ofSeconds(<span class="number">60</span>));</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 4. 本轮结束立刻刷盘持久化，下一轮落到任意 Pod 都能无缝续聊</span></span><br><span class="line">        manager.saveSession();</span><br><span class="line">        <span class="keyword">return</span> reply;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-四种-Session-存储后端与-Redis-多副本生产代码"><a href="#2-四种-Session-存储后端与-Redis-多副本生产代码" class="headerlink" title="2. 四种 Session 存储后端与 Redis 多副本生产代码"></a>2. 四种 Session 存储后端与 Redis 多副本生产代码</h3><table>
+<thead>
+<tr>
+<th align="left">存储实现</th>
+<th align="left">对应扩展模块</th>
+<th align="left">适用场景</th>
+<th align="left">生产要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>InMemorySession</code></strong></td>
+<td align="left"><code>agentscope-core</code></td>
+<td align="left">单元测试、临时一次性任务</td>
+<td align="left">进程退出即清空，不可用于多副本</td>
+</tr>
+<tr>
+<td align="left"><strong><code>JsonSession</code></strong></td>
+<td align="left"><code>agentscope-core</code></td>
+<td align="left">本地 CLI、单节点小工具、挂载 PVC 持久化</td>
+<td align="left">按目录分文件存储，人类可读、极易排查现场</td>
+</tr>
+<tr>
+<td align="left"><strong><code>RedisAgentStateStore</code> / <code>RedisDistributedStore</code></strong></td>
+<td align="left"><code>agentscope-extensions-redis</code></td>
+<td align="left"><strong>K8s 多副本 WebFlux 微服务首选</strong></td>
+<td align="left">统一适配 <strong>Jedis / Lettuce / Redisson</strong>，毫秒级读写 + 内置执行守卫</td>
+</tr>
+<tr>
+<td align="left"><strong><code>MysqlAgentStateStore</code> / JDBC</strong></td>
+<td align="left"><code>agentscope-extensions-mysql</code></td>
+<td align="left">金融/运维强审计、需要长周期归档检索</td>
+<td align="left">可直接复用公司现有 RDS 实例，建议配合 Redis 做热缓存</td>
+</tr>
+</tbody></table>
+<p>真上 K8s 多副本生产集群时，直接引入 <code>agentscope-extensions-redis</code> 扩展包：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.agentscope<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>agentscope-extensions-redis<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;agentscope.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>它底层抽象了统一的 <code>RedisClientAdapter</code>（支持单机、哨兵、Cluster 模式下的 Jedis / Lettuce / Redisson），你可以按需单独装配 <code>RedisAgentStateStore</code>，或者直接用官方推荐的一行全家桶 <strong><code>RedisDistributedStore</code></strong> 同时托管<strong>状态存储 + 远程工作区 + 沙箱快照 + 分布式并发执行守卫（Execution Guards）</strong>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> io.agentscope.core.state.AgentStateStore;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.store.DistributedStore;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.extensions.redis.RedisDistributedStore;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.extensions.redis.state.RedisAgentStateStore;</span><br><span class="line"><span class="keyword">import</span> org.redisson.api.RedissonClient;</span><br><span class="line"><span class="keyword">import</span> redis.clients.jedis.JedisPooled;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 A：单独装配分布式状态存储（支持 .jedisClient / .lettuceClient / .redissonClient）</span></span><br><span class="line">AgentStateStore stateStore = RedisAgentStateStore.builder()</span><br><span class="line">        .redissonClient(redissonClient)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 B（多副本生产强烈推荐）：一行搞定状态存储、沙箱快照与并发执行守卫，并带环境前缀隔离！</span></span><br><span class="line">JedisPooled jedis = <span class="keyword">new</span> JedisPooled(<span class="string">&quot;redis://redis-prod.internal:6379&quot;</span>);</span><br><span class="line">DistributedStore prodStore = RedisDistributedStore.fromJedis(jedis, <span class="string">&quot;prod:opsbot:&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>⚠️ <strong>多副本并发必防红线（并发互斥保护）</strong>：假设用户在网页端手抖连点两次发送，请求 A 落到 Pod-1、请求 B 落到 Pod-2，两者同时读到同一份旧状态再各自写回——<strong>后写完的 Pod 会直接覆盖前者的新对话，甚至撕裂 <code>ToolUseBlock</code> / <code>ToolResultBlock</code> 配对！</strong> 生产环境要么直接启用 <code>RedisDistributedStore</code> 内置的分布式执行守卫，要么在业务入口按 <code>sessionId</code> 加一层 <strong>Redisson 分布式互斥锁</strong>（<code>lock → load → call → save → unlock</code>），做到同一会话严格串行、不同用户完全并发。</p>
+</blockquote>
+<hr>
+<h1 id="二、上生产告别本地-Studio：OtelTracingMiddleware-全链路可观测"><a href="#二、上生产告别本地-Studio：OtelTracingMiddleware-全链路可观测" class="headerlink" title="二、上生产告别本地 Studio：OtelTracingMiddleware 全链路可观测"></a>二、上生产告别本地 Studio：<code>OtelTracingMiddleware</code> 全链路可观测</h1><p>第 2 篇我们用本地 <code>AgentScope Studio</code> 抓包调通了开发期逻辑，但切记一条铁律：<strong>Studio 只用于本地开发联调，线上绝不要挂 <code>StudioMessageHook</code>！</strong></p>
+<p>在 AgentScope Java 2.0 中，官方废弃了早期耦合 Studio 的全局 <code>TracerRegistry</code>，全面转向符合业界标准 OpenTelemetry（OTLP 协议）的 <strong><code>OtelTracingMiddleware</code></strong>（<code>io.agentscope.core.tracing.OtelTracingMiddleware</code>，<strong>直接内置在 <code>agentscope-core</code> 中，无需再额外引入 OTel 扩展包</strong>）：</p>
+<ul>
+<li><strong>零侵入自动打点</strong>：自动覆盖 <code>onAgent</code>、<code>onModelCall</code>、<code>onActing</code> 三层核心生命周期，按 OpenTelemetry GenAI 规范上报标准 Span 名称 <strong><code>invoke_agent</code></strong>、<strong><code>chat</code></strong> 与 <strong><code>execute_tool</code></strong>（线上进 SkyWalking / Jaeger / Langfuse 排查时直接按这三个 Span 名检索！），并附带模型名、输入/输出 Token 数与工具名标签；</li>
+<li><strong>天然适配 Reactor 异步线程切换</strong>：借助 <code>opentelemetry-reactor-3.1</code> 沿 Reactor <code>ContextView</code> 自动透传 <code>traceId</code> / <code>spanId</code>，彻底告别 <code>ThreadLocal</code> 在 Netty 线程切换时断链的顽疾；</li>
+<li><strong>对接企业现有平台零绑定</strong>：一份标准 OTLP 输出，既能进你们原有的 <strong>SkyWalking / Jaeger / 阿里云 ARMS</strong>，也能直连专攻 LLM 评估的 <strong>Langfuse</strong>！</li>
+</ul>
+<h3 id="1-Maven-依赖配置"><a href="#1-Maven-依赖配置" class="headerlink" title="1. Maven 依赖配置"></a>1. Maven 依赖配置</h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.opentelemetry<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>opentelemetry-api<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.opentelemetry<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>opentelemetry-sdk<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.opentelemetry<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>opentelemetry-exporter-otlp<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 关键：保证 Reactor Mono/Flux 跨线程切换时 Trace 上下文不断链 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.opentelemetry.instrumentation<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>opentelemetry-reactor-3.1<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-Spring-Boot-全局初始化与优雅刷盘代码"><a href="#2-Spring-Boot-全局初始化与优雅刷盘代码" class="headerlink" title="2. Spring Boot 全局初始化与优雅刷盘代码"></a>2. Spring Boot 全局初始化与优雅刷盘代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.wonderomg.agentscope.observability;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.tracing.OtelTracingMiddleware;</span><br><span class="line"><span class="keyword">import</span> io.opentelemetry.exporter.otlp.trace.OtlpHttpSpanExporter;</span><br><span class="line"><span class="keyword">import</span> io.opentelemetry.sdk.OpenTelemetrySdk;</span><br><span class="line"><span class="keyword">import</span> io.opentelemetry.sdk.trace.SdkTracerProvider;</span><br><span class="line"><span class="keyword">import</span> io.opentelemetry.sdk.trace.export.BatchSpanProcessor;</span><br><span class="line"><span class="keyword">import</span> jakarta.annotation.PreDestroy;</span><br><span class="line"><span class="keyword">import</span> org.springframework.beans.factory.annotation.Value;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Bean;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Configuration;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">OtelObservabilityConfig</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> SdkTracerProvider tracerProvider;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> OpenTelemetrySdk <span class="title">openTelemetrySdk</span><span class="params">(</span></span></span><br><span class="line"><span class="params"><span class="function">            <span class="meta">@Value(&quot;$&#123;otel.exporter.otlp.endpoint:http://otel-collector:4318/v1/traces&#125;&quot;)</span> String endpoint,</span></span></span><br><span class="line"><span class="params"><span class="function">            <span class="meta">@Value(&quot;$&#123;otel.exporter.otlp.auth:&#125;&quot;)</span> String authHeader)</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">var</span> exporterBuilder = OtlpHttpSpanExporter.builder().setEndpoint(endpoint);</span><br><span class="line">        <span class="keyword">if</span> (authHeader != <span class="keyword">null</span> &amp;&amp; !authHeader.isBlank()) &#123;</span><br><span class="line">            exporterBuilder.addHeader(<span class="string">&quot;Authorization&quot;</span>, authHeader);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">this</span>.tracerProvider = SdkTracerProvider.builder()</span><br><span class="line">                .addSpanProcessor(BatchSpanProcessor.builder(exporterBuilder.build()).build())</span><br><span class="line">                .build();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 注册为 GlobalOpenTelemetry，OtelTracingMiddleware 会在执行时懒加载查找</span></span><br><span class="line">        <span class="keyword">return</span> OpenTelemetrySdk.builder()</span><br><span class="line">                .setTracerProvider(tracerProvider)</span><br><span class="line">                .buildAndRegisterGlobal();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> OtelTracingMiddleware <span class="title">otelTracingMiddleware</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="comment">// 无状态线程安全，可作为全局单例 @Bean 注入给所有 ReActAgent</span></span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> OtelTracingMiddleware();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@PreDestroy</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">shutdown</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="comment">// K8s 滚动发版 SIGTERM 时强制把缓冲区里最后几条 Span 刷盘发出，防止丢链路！</span></span><br><span class="line">        <span class="keyword">if</span> (tracerProvider != <span class="keyword">null</span>) &#123;</span><br><span class="line">            tracerProvider.shutdown();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>装配 <code>ReActAgent</code> 时只需加一行 <code>.middleware(otelTracingMiddleware)</code>，从此每一次排查在 SkyWalking / Jaeger 里都能看到完整的 <code>HTTP 入口 → onAgent → onModelCall #1 → 并行 onActing(SLS + 慢 SQL) → onModelCall #2</code> 耗时瀑布图与 Token 账单！</p>
+<hr>
+<h1 id="三、进阶能力跃迁：HarnessAgent-容器沙箱与-A2A-跨团队互联"><a href="#三、进阶能力跃迁：HarnessAgent-容器沙箱与-A2A-跨团队互联" class="headerlink" title="三、进阶能力跃迁：HarnessAgent 容器沙箱与 A2A 跨团队互联"></a>三、进阶能力跃迁：<code>HarnessAgent</code> 容器沙箱与 <code>A2A</code> 跨团队互联</h1><p>当你的业务不再满足于“查查接口、回段文字”，而是进入更深水区的企业 AI 平台阶段时，AgentScope Java 2.0 还准备了两件大杀器：</p>
+<h3 id="1-需要安全执行脚本与持久化工作区？用-HarnessAgent-Docker-沙箱"><a href="#1-需要安全执行脚本与持久化工作区？用-HarnessAgent-Docker-沙箱" class="headerlink" title="1. 需要安全执行脚本与持久化工作区？用 HarnessAgent + Docker 沙箱"></a>1. 需要安全执行脚本与持久化工作区？用 <code>HarnessAgent</code> + Docker 沙箱</h3><p>假如你想让 <code>OpsBot</code> 下载一份 200MB 的 JVM Heap Dump 或 GC 日志，自己写一段 Python 脚本画趋势图、做统计分析——<strong>绝对不能把 <code>Runtime.exec()</code> 暴露在宿主机 Pod 里！</strong></p>
+<p>AgentScope Java 2.0 提供了面向重型任务的 <strong><code>HarnessAgent</code>（<code>agentscope-harness</code>）</strong>，它在 <code>ReActAgent</code> 之上原生打包了<strong>持久化工作区、Docker 容器沙箱隔离（<code>DockerFilesystemSpec</code>）、跨轮文件快照恢复（<code>SandboxStateStore</code>）与权限策略引擎</strong>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> io.agentscope.core.agent.RuntimeContext;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.message.UserMessage;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.harness.agent.HarnessAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.harness.agent.filesystem.sandbox.docker.DockerFilesystemSpec;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.harness.agent.sandbox.IsolationScope;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.nio.file.Paths;</span><br><span class="line"></span><br><span class="line">HarnessAgent sandboxOpsAgent = HarnessAgent.builder()</span><br><span class="line">        .name(<span class="string">&quot;sre-sandbox-agent&quot;</span>)</span><br><span class="line">        .model(<span class="string">&quot;dashscope:qwen-plus&quot;</span>)</span><br><span class="line">        .workspace(Paths.get(<span class="string">&quot;.agentscope/workspace&quot;</span>))</span><br><span class="line">        <span class="comment">// 把所有文件读写与 Shell 命令关进独立 Docker 容器，按 SESSION 级别隔离！</span></span><br><span class="line">        .filesystem(<span class="keyword">new</span> DockerFilesystemSpec()</span><br><span class="line">                .image(<span class="string">&quot;ubuntu:24.04&quot;</span>)</span><br><span class="line">                .isolationScope(IsolationScope.SESSION))</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line">RuntimeContext ctx = RuntimeContext.builder()</span><br><span class="line">        .userId(<span class="string">&quot;oncall-zhang&quot;</span>)</span><br><span class="line">        .sessionId(<span class="string">&quot;incident-20270101-01&quot;</span>)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 第 1 轮在容器里生成分析脚本并安装依赖；第 2 轮同 sessionId 自动复用/恢复容器状态！</span></span><br><span class="line">sandboxOpsAgent.call(<span class="keyword">new</span> UserMessage(<span class="string">&quot;用 Python 解析 /workspace/gc.log 统计 FullGC 间隔并输出报告&quot;</span>), ctx).block();</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-跨团队-Agent-怎么像微服务一样互调？A2A-协议-Nacos-注册中心"><a href="#2-跨团队-Agent-怎么像微服务一样互调？A2A-协议-Nacos-注册中心" class="headerlink" title="2. 跨团队 Agent 怎么像微服务一样互调？A2A 协议 + Nacos 注册中心"></a>2. 跨团队 Agent 怎么像微服务一样互调？<code>A2A</code> 协议 + Nacos 注册中心</h3><p>大厂里往往交易组有一个 <code>OrderOpsAgent</code>（Java 写）、DBA 组有一个 <code>DbTuningAgent</code>（Python 写）、安全组有一个 <code>SecAuditAgent</code>。总不能把三个团队的源码揉进一个仓库吧？</p>
+<p>AgentScope Java 2.0 原生实现了 <strong>A2A（Agent-to-Agent）开放协议</strong>（独立模块 <code>agentscope-extensions-a2a-server</code>、<code>agentscope-extensions-a2a-client</code>、<code>agentscope-extensions-nacos-a2a</code>），让不同语言、不同仓库的 Agent 像普通 Spring Cloud 微服务一样标准互联：</p>
+<ul>
+<li><strong>服务端暴露（只需几行 <code>application.yml</code>）</strong>：自动对外暴露标准 <strong><code>/.well-known/agent-card.json</code></strong> 能力名片，并可一键注册进公司现有 <strong>Nacos</strong>：</li>
+</ul>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">agentscope:</span></span><br><span class="line">  <span class="attr">dashscope:</span></span><br><span class="line">    <span class="attr">api-key:</span> <span class="string">$&#123;DASHSCOPE_API_KEY&#125;</span></span><br><span class="line">  <span class="attr">agent:</span></span><br><span class="line">    <span class="attr">name:</span> <span class="string">order-ops-agent</span></span><br><span class="line">  <span class="attr">a2a:</span></span><br><span class="line">    <span class="attr">server:</span></span><br><span class="line">      <span class="attr">enabled:</span> <span class="literal">true</span></span><br><span class="line">      <span class="attr">card:</span></span><br><span class="line">        <span class="attr">name:</span> <span class="string">OrderOpsAgent</span></span><br><span class="line">        <span class="attr">description:</span> <span class="string">专注交易域</span> <span class="string">order-service</span> <span class="string">异常日志、连接池与慢</span> <span class="string">SQL</span> <span class="string">诊断的</span> <span class="string">SRE</span> <span class="string">智能体</span></span><br><span class="line">    <span class="attr">nacos:</span></span><br><span class="line">      <span class="attr">server-addr:</span> <span class="string">$&#123;NACOS_SERVER_ADDRESS:127.0.0.1:8848&#125;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>客户端消费（远程 Agent 当本地用！）</strong>：用 <strong><code>A2aAgent</code></strong> 配上 <code>WellKnownAgentCardResolver</code>（或 <code>NacosAgentCardResolver</code>），调用方完全感受不到跨进程网络通信，甚至可以直接把远程 <code>A2aAgent</code> 塞进第 3 篇讲过的 <code>MsgHub</code> 群聊里一起开评审会：</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> io.agentscope.core.a2a.agent.A2aAgent;</span><br><span class="line"><span class="keyword">import</span> io.agentscope.core.a2a.agent.card.WellKnownAgentCardResolver;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.Map;</span><br><span class="line"></span><br><span class="line">A2aAgent remoteDbaAgent = A2aAgent.builder()</span><br><span class="line">        .name(<span class="string">&quot;DbaAgent&quot;</span>)</span><br><span class="line">        .agentCardResolver(<span class="keyword">new</span> WellKnownAgentCardResolver(</span><br><span class="line">                <span class="string">&quot;http://dba-agent.internal:8080&quot;</span>,</span><br><span class="line">                <span class="string">&quot;/.well-known/agent-card.json&quot;</span>,</span><br><span class="line">                Map.of()))</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 像调用本地 Java Agent 一样无缝发起跨团队协作！</span></span><br><span class="line">Msg dbaAdvice = remoteDbaAgent.call(userMsg).block();</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="四、终极汇总：Spring-Boot-3-K8s-企业生产部署全景与上线-Checklist"><a href="#四、终极汇总：Spring-Boot-3-K8s-企业生产部署全景与上线-Checklist" class="headerlink" title="四、终极汇总：Spring Boot 3 + K8s 企业生产部署全景与上线 Checklist"></a>四、终极汇总：Spring Boot 3 + K8s 企业生产部署全景与上线 Checklist</h1><p>把全部 7 篇的架构决策收束到一张<strong>企业级微服务生产部署全景蓝图</strong>里，贴在团队架构墙上就能直接照着落地：</p>
+<p><img src="/img/agentscope-prod-arch-7.svg" alt="AgentScope Java 2.0 企业级微服务生产部署全景蓝图"></p>
+<h3 id="1-Java-架构师必背：Spring-Bean-生命周期隔离铁律"><a href="#1-Java-架构师必背：Spring-Bean-生命周期隔离铁律" class="headerlink" title="1. Java 架构师必背：Spring Bean 生命周期隔离铁律"></a>1. Java 架构师必背：Spring Bean 生命周期隔离铁律</h3><p>上线前拿这张表逐行 Code Review，能直接挡掉 90% 的高并发线上事故：</p>
+<table>
+<thead>
+<tr>
+<th align="left">组件</th>
+<th align="left">生命周期作用域</th>
+<th align="left">原因与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>DashScopeChatModel</code> / <code>OpenAIChatModel</code></td>
+<td align="left"><strong>全局单例 <code>@Bean</code></strong></td>
+<td align="left">无状态线程安全，复用底层 HTTP 连接池</td>
+</tr>
+<tr>
+<td align="left"><code>McpClientWrapper</code>（Streamable HTTP）</td>
+<td align="left"><strong>全局单例 <code>@Bean</code></strong></td>
+<td align="left">复用长连接，<code>@PreDestroy</code> 优雅关闭防泄漏</td>
+</tr>
+<tr>
+<td align="left"><code>OtelTracingMiddleware</code> / 无状态 <code>Hook</code></td>
+<td align="left"><strong>全局单例 <code>@Bean</code></strong></td>
+<td align="left">零状态共享，脱敏 Hook <code>priority=10</code> 优先执行</td>
+</tr>
+<tr>
+<td align="left"><code>Session</code> 存储客户端（Redis / MySQL）</td>
+<td align="left"><strong>全局单例 <code>@Bean</code></strong></td>
+<td align="left">复用数据库连接池 / Redisson 客户端</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ReActAgent</code> 实例</strong></td>
+<td align="left"><strong>按会话/请求创建</strong></td>
+<td align="left">内部持有 <code>Memory</code> 与迭代状态，严禁单例复用</td>
+</tr>
+<tr>
+<td align="left"><strong><code>AutoContextMemory</code> / <code>InMemoryMemory</code></strong></td>
+<td align="left"><strong>按会话/请求创建</strong></td>
+<td align="left">独占对话历史，通过 <code>Session</code> 外部加载与保存</td>
+</tr>
+<tr>
+<td align="left"><strong><code>RuntimeContext</code></strong></td>
+<td align="left"><strong>按次调用创建</strong></td>
+<td align="left">隐式透传当前 <code>userId</code> / <code>tenantId</code> / <code>traceId</code> 防越权</td>
+</tr>
+<tr>
+<td align="left"><strong>开启 <code>Meta-Tool</code> 的 <code>Toolkit</code></strong></td>
+<td align="left"><strong>按会话轻量化装配</strong></td>
+<td align="left">持有可变分组激活状态（底层远程 <code>McpClientWrapper</code> 仍复用单例）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>Mem0LongTermMemory</code></strong></td>
+<td align="left"><strong>按租户 / <code>userId</code> 隔离</strong></td>
+<td align="left">严禁跨租户混用，内网自托管必配 <code>Mem0ApiType.SELF_HOSTED</code></td>
+</tr>
+</tbody></table>
+<h3 id="2-生产上线前-8-条硬核-Go-Live-Checklist"><a href="#2-生产上线前-8-条硬核-Go-Live-Checklist" class="headerlink" title="2. 生产上线前 8 条硬核 Go-Live Checklist"></a>2. 生产上线前 8 条硬核 Go-Live Checklist</h3><ol>
+<li><strong>熔断上限</strong>：所有 <code>ReActAgent</code> 必设 <code>.maxIters(6～12)</code> + 工具 <code>ExecutionConfig</code> 超时与 <code>maxAttempts(1)</code>（写工具禁止自动重试）；</li>
+<li><strong>上下文防护</strong>：长会话统一换上 <code>AutoContextMemory</code>（配低价摘要模型 + <code>pinnedToolNames</code> 防误压核心 SOP），单次工具返回硬截断；</li>
+<li><strong>安全防线</strong>：身份租户一律走 <code>RuntimeContext</code> 不加 <code>@ToolParam</code>；<code>PostActingEvent</code>（<code>priority=10</code>）统一脱敏手机号/密码/Token；</li>
+<li><strong>高危审批</strong>：所有写操作（Kill SQL、重启 Pod、改配置）接入 <code>PostReasoningEvent.stopAgent()</code> HITL 审批，拒绝分支必回传配对 <code>ToolResultBlock</code>；</li>
+<li><strong>无状态集群</strong>：接入 Redis / MySQL <code>Session</code> 持久化 + 按 <code>sessionId</code> 加分布式互斥锁；多副本实时急停用 Redis Pub/Sub 广播 <code>runId</code>；</li>
+<li><strong>可观测切换</strong>：移除本地 <code>StudioMessageHook</code>，全面切到 <code>OtelTracingMiddleware</code> + <code>opentelemetry-reactor-3.1</code> 接入企业 SkyWalking / Langfuse；</li>
+<li><strong>优雅停机</strong>：在 Spring <code>@PreDestroy</code> 中依次释放 <code>McpClientWrapper</code>、刷新 <code>SdkTracerProvider.shutdown()</code>、等待活跃 <code>AgentRun</code> 在检查点收尾；</li>
+<li><strong>模型网关兜底</strong>：大模型调用统一过内部 API 网关，配置主备模型路由降级（如 <code>qwen3-max</code> 限流自动切备用通道）与按业务线配额告警。</li>
+</ol>
+<hr>
+<h1 id="五、全系列-7-篇收官总览与权威延伸阅读"><a href="#五、全系列-7-篇收官总览与权威延伸阅读" class="headerlink" title="五、全系列 7 篇收官总览与权威延伸阅读"></a>五、全系列 7 篇收官总览与权威延伸阅读</h1><p>从第 1 篇掀开 ReAct 状态机的底裤，到第 7 篇把完整的 Java 2.0 智能体稳稳送进 K8s 生产集群，这 <strong>7 篇实战系列</strong> 刚好拼出一张完整的企业级 AI Agent 工程地图：</p>
+<table>
+<thead>
+<tr>
+<th align="center">篇目</th>
+<th align="left">核心解决的问题</th>
+<th align="left">关键 Java 2.0 武器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong><a href="/2026/12/06/AgentScope%E5%AE%9E%E8%B7%B51-ReAct%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%85%A8%E6%99%AF%E4%B8%8E%E5%BA%95%E5%B1%82%E5%BE%AA%E7%8E%AF%E6%8B%86%E8%A7%A3/">第 (1) 篇</a></strong></td>
+<td align="left">祛魅 ReAct 本质与避开 5 大认知暗坑</td>
+<td align="left">状态机循环、<code>O(N²)</code> 账本、六大标准件</td>
+</tr>
+<tr>
+<td align="center"><strong><a href="/2026/12/13/AgentScope%E5%AE%9E%E8%B7%B52-Java2.0%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E6%9C%80%E5%B0%8F%E9%97%AD%E7%8E%AF%E4%B8%8EStudio%E6%8A%93%E5%8C%85/">第 (2) 篇</a></strong></td>
+<td align="left">从零跑通微服务闭环与本地可视化抓包</td>
+<td align="left">模块化 <code>pom.xml</code>、<code>Flux&lt;Event&gt;</code>、<code>StudioMessageHook</code></td>
+</tr>
+<tr>
+<td align="center"><strong><a href="/2026/12/20/AgentScope%E5%AE%9E%E8%B7%B53-Msg%E6%B6%88%E6%81%AF%E7%A7%AF%E6%9C%A8%E4%B8%8EFormatter%E6%96%B9%E8%A8%80%E6%9C%BA%E5%88%B6/">第 (3) 篇</a></strong></td>
+<td align="left">多模态强类型通信与多 Agent 群聊防 400</td>
+<td align="left"><code>ContentBlock</code>、<code>MultiAgentFormatter</code>、<code>MsgHub</code></td>
+</tr>
+<tr>
+<td align="center"><strong><a href="/2026/12/27/AgentScope%E5%AE%9E%E8%B7%B54-Toolkit%E5%B7%A5%E7%A8%8B%E5%8C%96%E4%B8%8EMCP%E5%8F%8AMetaTool%E5%8A%A8%E6%80%81%E6%8C%82%E8%BD%BD/">第 (4) 篇</a></strong></td>
+<td align="left">异步工具、防越权、MCP 接入与工具爆炸减负</td>
+<td align="left"><code>RuntimeContext</code>、<code>McpClientBuilder</code>、<code>ToolGroup</code> + <code>Meta-Tool</code></td>
+</tr>
+<tr>
+<td align="center"><strong><a href="/2026/12/29/AgentScope%E5%AE%9E%E8%B7%B55-%E8%AE%B0%E5%BF%86%E4%BD%93%E7%B3%BB%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">第 (5) 篇</a></strong></td>
+<td align="left">长会话防爆窗、跨天记忆与强类型对象输出</td>
+<td align="left"><code>AutoContextMemory</code>、<code>Mem0</code>、<code>nativeStructuredOutput</code></td>
+</tr>
+<tr>
+<td align="center"><strong><a href="/2026/12/31/AgentScope%E5%AE%9E%E8%B7%B56-%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%8F%AF%E6%8E%A7%E6%80%A7Hook%E5%88%87%E9%9D%A2%E5%AE%9E%E6%97%B6%E6%89%93%E6%96%AD%E4%B8%8E%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%89%B9/">第 (6) 篇</a></strong></td>
+<td align="left">脱敏审计、安全急停转向与高危写操作审批</td>
+<td align="left"><code>Hook</code> 优先级链、<code>AgentRun.interrupt()</code>、HITL <code>stopAgent()</code></td>
+</tr>
+<tr>
+<td align="center"><strong>第 (7) 篇（本篇）</strong></td>
+<td align="left">K8s 多副本上线、全链路追踪、沙箱与跨团队互联</td>
+<td align="left"><code>Session</code> / Redis、<code>OtelTracingMiddleware</code>、<code>HarnessAgent</code>、<code>A2A</code></td>
+</tr>
+</tbody></table>
+<p><strong>权威延伸阅读</strong>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://java.agentscope.io/">AgentScope Java 官方文档 · Session、Tracing、Harness 与 A2A</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/agentscope-ai/agentscope-java">AgentScope Java 官方源码仓库（GitHub）</a></li>
+<li><a target="_blank" rel="noopener" href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI Semantic Conventions（大模型可观测语义规范）</a></li>
+<li><a target="_blank" rel="noopener" href="https://a2a-protocol.org/">Agent2Agent (A2A) 开放协议官方文档</a></li>
+</ul>
+<p>到这里，整个 <strong>AgentScope Java 2.0 ReAct 实战系列</strong> 就圆满收官啦 🎉！如果你在实际项目落地中踩到了新的坑，或者有想继续深挖的专题（如企业级 RAG 混合检索、多 Agent 评测体系等），欢迎直接在下方评论区留言交流！</p>
+</div><div class="article-licensing box"><div class="licensing-title"><p>AgentScope ReAct实践(7)-生产上线终极架构：Session持久化、OTel全链路可观测与Harness/A2A部署</p><p><a href="https://wonderomg.github.io/2027/01/01/AgentScope实践7-生产上线终极架构Session持久化可观测与A2A部署/">https://wonderomg.github.io/2027/01/01/AgentScope实践7-生产上线终极架构Session持久化可观测与A2A部署/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>wonderomg</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2027-01-01</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2027-01-01</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/agentscope/">agentscope</a><a class="link-muted mr-2" rel="tag" href="/tags/ReAct/">ReAct</a><a class="link-muted mr-2" rel="tag" href="/tags/Java/">Java</a><a class="link-muted mr-2" rel="tag" href="/tags/AI-Agent/">AI Agent</a><a class="link-muted mr-2" rel="tag" href="/tags/OpenTelemetry/">OpenTelemetry</a><a class="link-muted mr-2" rel="tag" href="/tags/A2A/">A2A</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/12/31/AgentScope%E5%AE%9E%E8%B7%B56-%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%8F%AF%E6%8E%A7%E6%80%A7Hook%E5%88%87%E9%9D%A2%E5%AE%9E%E6%97%B6%E6%89%93%E6%96%AD%E4%B8%8E%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%89%B9/"><span class="level-item">AgentScope ReAct实践(6)-生产级可控性：Hook切面拦截、实时打断与Human-in-the-Loop人工审批</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card"><div class="card-content"><h3 class="title is-5">评论</h3><div class="giscus" id="giscus-container"></div><script>(function() {
+            var container = document.getElementById('giscus-container');
+            if (!container) return;
+            var cfg = {"repo":"wonderomg/wonderomg.github.io","repoId":"MDEwOlJlcG9zaXRvcnk4MjY5MzMxMw==","category":"Announcements","categoryId":"DIC_kwDOBO3Mwc4DN5vs","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","lang":"zh-CN","loading":"lazy"};
+            var mounted = false;
+            var observer = null;
+
+            function mountGiscus() {
+                if (mounted) return;
+                if (document.getElementById('giscus-container') !== container) return;
+                mounted = true;
+                if (observer) {
+                    observer.disconnect();
+                    observer = null;
+                }
+                container.innerHTML = '';
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var script = document.createElement('script');
+                script.src = 'https://giscus.app/client.js';
+                script.async = true;
+                script.crossOrigin = 'anonymous';
+                script.setAttribute('data-repo', cfg.repo);
+                script.setAttribute('data-repo-id', cfg.repoId);
+                script.setAttribute('data-category', cfg.category);
+                script.setAttribute('data-category-id', cfg.categoryId);
+                script.setAttribute('data-mapping', cfg.mapping);
+                script.setAttribute('data-strict', cfg.strict);
+                script.setAttribute('data-reactions-enabled', cfg.reactionsEnabled);
+                script.setAttribute('data-emit-metadata', cfg.emitMetadata);
+                script.setAttribute('data-input-position', cfg.inputPosition);
+                script.setAttribute('data-theme', isDark ? 'transparent_dark' : 'noborder_light');
+                script.setAttribute('data-lang', cfg.lang);
+                container.appendChild(script);
+            }
+
+            if (typeof IntersectionObserver === 'function') {
+                observer = new IntersectionObserver(function(entries) {
+                    if (entries.some(function(entry) { return entry.isIntersecting; })) {
+                        mountGiscus();
+                    }
+                }, { rootMargin: '400px 0px' });
+                observer.observe(container);
+            }
+
+            function scheduleIdleMount() {
+                if (typeof window.requestIdleCallback === 'function') {
+                    window.requestIdleCallback(mountGiscus, { timeout: 1500 });
+                } else {
+                    setTimeout(mountGiscus, 600);
+                }
+            }
+
+            if (document.readyState === 'complete') {
+                scheduleIdleMount();
+            } else {
+                window.addEventListener('load', scheduleIdleMount, { once: true });
+            }
+        })();</script></div></div></div><!--!--><div class="column column-right is-4-tablet is-4-desktop is-4-widescreen  order-3"><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#一、多副本无状态部署的基石：Session-持久化与断点续聊"><span class="level-left"><span class="level-item">1</span><span class="level-item">一、多副本无状态部署的基石：Session 持久化与断点续聊</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#2-四种-Session-存储后端与-Redis-多副本生产代码"><span class="level-left"><span class="level-item">1.1</span><span class="level-item">2. 四种 Session 存储后端与 Redis 多副本生产代码</span></span></a></li></ul></li><li><a class="level is-mobile" href="#二、上生产告别本地-Studio：OtelTracingMiddleware-全链路可观测"><span class="level-left"><span class="level-item">2</span><span class="level-item">二、上生产告别本地 Studio：OtelTracingMiddleware 全链路可观测</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#2-Spring-Boot-全局初始化与优雅刷盘代码"><span class="level-left"><span class="level-item">2.1</span><span class="level-item">2. Spring Boot 全局初始化与优雅刷盘代码</span></span></a></li></ul></li><li><a class="level is-mobile" href="#三、进阶能力跃迁：HarnessAgent-容器沙箱与-A2A-跨团队互联"><span class="level-left"><span class="level-item">3</span><span class="level-item">三、进阶能力跃迁：HarnessAgent 容器沙箱与 A2A 跨团队互联</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#2-跨团队-Agent-怎么像微服务一样互调？A2A-协议-Nacos-注册中心"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">2. 跨团队 Agent 怎么像微服务一样互调？A2A 协议 + Nacos 注册中心</span></span></a></li></ul></li><li><a class="level is-mobile" href="#四、终极汇总：Spring-Boot-3-K8s-企业生产部署全景与上线-Checklist"><span class="level-left"><span class="level-item">4</span><span class="level-item">四、终极汇总：Spring Boot 3 + K8s 企业生产部署全景与上线 Checklist</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#2-生产上线前-8-条硬核-Go-Live-Checklist"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">2. 生产上线前 8 条硬核 Go-Live Checklist</span></span></a></li></ul></li><li><a class="level is-mobile" href="#五、全系列-7-篇收官总览与权威延伸阅读"><span class="level-left"><span class="level-item">5</span><span class="level-item">五、全系列 7 篇收官总览与权威延伸阅读</span></span></a></li></ul></div></div><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/img/logo.svg" alt="WONDEROMG" height="28"></a><p class="is-size-7"><span>&copy; 2027 wonderomg</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/wonderomg"><i class="fab fa-github"></i></a></p></div></div></div></div></footer></div><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-CN");</script><script>var IcarusThemeSettings = {
+            backgroundEffect: 'letter',
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script src="/js/column.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><script src="/js/pjax.js" defer></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.6.8/dist/js/lightgallery-all.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.7.0/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').each(function() {
+                    if (!$(this).data('lightGallery')) {
+                        $(this).lightGallery({
+                            selector: '.gallery-item',
+                            zoom: true,
+                            scale: 0.5,
+                            actualSize: true,
+                            fullScreen: true,
+                            autoplayControls: false,
+                            thumbnail: false,
+                            share: false
+                        });
+                    }
+                });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script src="/js/main.js" defer></script><script src="/js/bg-effect.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script src="/js/insight.js" defer></script><script>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script></body></html>

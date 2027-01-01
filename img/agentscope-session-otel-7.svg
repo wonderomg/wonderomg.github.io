@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="560" viewBox="0 0 1160 560">
+  <defs>
+    <linearGradient id="sbg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#13203b"/>
+    </linearGradient>
+    <marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="560" rx="16" fill="url(#sbg7)"/>
+  <text x="40" y="48" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="800">Session 状态持久化断点续聊 + OpenTelemetry 全链路可观测闭环</text>
+  <text x="40" y="74" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13">左：多副本 K8s 无状态 Pod 如何不丢会话 · 右：OtelTracingMiddleware 如何沿 Reactor ContextView 打通微服务 Trace</text>
+
+  <!-- Left Panel: Session Persistence -->
+  <rect x="40" y="96" width="540" height="436" rx="14" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.42)" stroke-width="1.4"/>
+  <text x="64" y="126" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">① 多副本无状态 Session 续聊链路（load → call → save）</text>
+
+  <rect x="64" y="146" width="224" height="74" rx="9" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="80" y="170" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">第 1 轮请求 → Pod-A</text>
+  <text x="80" y="192" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.3">新建 ReActAgent + Memory</text>
+  <text x="80" y="210" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.8">agent.saveTo(session, sid)</text>
+
+  <rect x="332" y="146" width="224" height="74" rx="9" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="348" y="170" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="12.5" font-weight="700">第 2 轮请求 → Pod-B</text>
+  <text x="348" y="192" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.3">即使 Pod-A 重启也不丢记忆</text>
+  <text x="342" y="210" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">agent.loadIfExists(session, sid)</text>
+
+  <!-- Arrows down to Session Store -->
+  <line x1="176" y1="222" x2="176" y2="274" stroke="#38bdf8" stroke-width="2" marker-end="url(#arC)"/>
+  <text x="190" y="253" fill="#7dd3fc" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">saveTo()</text>
+
+  <line x1="444" y1="276" x2="444" y2="224" stroke="#10b981" stroke-width="2" marker-end="url(#arG)"/>
+  <text x="358" y="253" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">loadIfExists()</text>
+
+  <!-- Distributed Session Storage -->
+  <rect x="64" y="278" width="492" height="106" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="82" y="304" fill="#fcd34d" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13" font-weight="700">外部持久化状态层（StateModule 统一协议）</text>
+  <rect x="82" y="318" width="144" height="52" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="154" y="340" text-anchor="middle" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">JsonSession</text>
+  <text x="154" y="359" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5">本地开发 / 单节点</text>
+
+  <rect x="238" y="318" width="148" height="52" rx="7" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+  <text x="312" y="340" text-anchor="middle" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">Redis StateStore</text>
+  <text x="312" y="359" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5">K8s 多副本首选</text>
+
+  <rect x="398" y="318" width="140" height="52" rx="7" fill="#0f172a" stroke="#a78bfa" stroke-width="1"/>
+  <text x="468" y="340" text-anchor="middle" fill="#ddd6fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">MySQL / JDBC</text>
+  <text x="468" y="359" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5">长留存与审计归档</text>
+
+  <!-- Distributed Lock Warning -->
+  <rect x="64" y="402" width="492" height="110" rx="10" fill="#0f172a" stroke="rgba(244,63,94,0.45)" stroke-width="1.2"/>
+  <text x="82" y="428" fill="#fda4af" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5" font-weight="700">⚠ 生产并发红线：同一 sessionId 必须加分布式互斥锁（Redisson）</text>
+  <text x="82" y="454" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5">用户手抖双击发送两条消息落到 Pod-A 与 Pod-B 时，若无按 sessionId 串行锁：</text>
+  <text x="82" y="476" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.3">→ 后写入的 Pod 会直接覆盖前者刚生成的对话记录，甚至撕裂 ToolUse/ToolResult 配对！</text>
+  <text x="82" y="498" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">解法：tryLock("agent:sess:" + sessionId) → load → call → save → unlock</text>
+
+  <!-- Right Panel: OpenTelemetry Trace Tree -->
+  <rect x="604" y="96" width="516" height="436" rx="14" fill="rgba(15,23,42,0.8)" stroke="rgba(16,185,129,0.42)" stroke-width="1.4"/>
+  <text x="628" y="126" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="13.5" font-weight="700">② OtelTracingMiddleware 全链路 Span 树（OTLP）</text>
+
+  <!-- Span Waterfall -->
+  <rect x="628" y="146" width="468" height="248" rx="10" fill="#0f172a" stroke="rgba(148,163,184,0.28)" stroke-width="1.1"/>
+  <text x="646" y="172" fill="#94a3b8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5">traceId: 9f4c82a1e7b041c2 · Reactor ContextView 自动跨线程透传</text>
+
+  <!-- Root HTTP Span -->
+  <rect x="646" y="186" width="432" height="28" rx="5" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="656" y="205" fill="#e0f2fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">HTTP POST /api/ops/diagnose (Spring WebFlux) · 2,180ms</text>
+
+  <!-- Agent Span -->
+  <rect x="668" y="222" width="410" height="28" rx="5" fill="rgba(139,92,246,0.22)" stroke="#a78bfa" stroke-width="1"/>
+  <text x="678" y="241" fill="#ede9fe" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">├─ onAgent: OpsBot (ReActAgent) · 2,120ms</text>
+
+  <!-- Model Call 1 -->
+  <rect x="694" y="258" width="176" height="26" rx="5" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="704" y="275" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">├─ onModelCall #1 · 640ms</text>
+
+  <!-- Parallel Tools -->
+  <rect x="876" y="258" width="202" height="26" rx="5" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1"/>
+  <text x="886" y="275" fill="#d1fae5" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">├─ onActing: SLS + SQL · 310ms</text>
+
+  <!-- Downstream MySQL / MCP -->
+  <rect x="900" y="292" width="178" height="24" rx="5" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="0.9"/>
+  <text x="910" y="308" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.5">└─ MCP/RPC 下游子 Span</text>
+
+  <!-- Model Call 2 -->
+  <rect x="694" y="324" width="384" height="26" rx="5" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1"/>
+  <text x="702" y="341" fill="#fef3c7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.4">└─ onModelCall #2 (qwen3-max · 1,170ms · 1.4k/380 tok)</text>
+
+  <text x="644" y="378" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">✓ 自动附带 GenAI 标签：model / input_tokens / output_tokens / tool</text>
+
+  <!-- Export Targets -->
+  <line x1="862" y1="396" x2="862" y2="422" stroke="#10b981" stroke-width="2" marker-end="url(#arG)"/>
+  <text x="876" y="414" fill="#6ee7b7" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">OTLP / HTTP (4318)</text>
+
+  <rect x="628" y="426" width="468" height="86" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="646" y="452" fill="#d1fae5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5" font-weight="700">零绑定接入企业现有可观测平台（替代本地 Studio）</text>
+  <rect x="646" y="466" width="136" height="32" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="714" y="487" text-anchor="middle" fill="#bae6fd" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">SkyWalking</text>
+  <rect x="794" y="466" width="136" height="32" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="862" y="487" text-anchor="middle" fill="#a7f3d0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">Jaeger / ARMS</text>
+  <rect x="942" y="466" width="136" height="32" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1010" y="487" text-anchor="middle" fill="#fde68a" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11.5" font-weight="700">Langfuse LLM</text>
+</svg>
